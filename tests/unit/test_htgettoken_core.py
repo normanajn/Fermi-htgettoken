@@ -1,0 +1,165 @@
+import json
+from optparse import OptionParser
+from types import SimpleNamespace
+
+import pytest
+import urllib3
+
+import htgettoken
+
+
+def test_ttl2secs_accepts_supported_units():
+    assert htgettoken.ttl2secs("7s", "--ttl") == 7
+    assert htgettoken.ttl2secs("5m", "--ttl") == 300
+    assert htgettoken.ttl2secs("2h", "--ttl") == 7200
+    assert htgettoken.ttl2secs("3d", "--ttl") == 259200
+
+
+@pytest.mark.parametrize("value", ["", "10", "xs", "1w"])
+def test_ttl2secs_rejects_invalid_values(value, monkeypatch):
+    monkeypatch.setattr(htgettoken, "options", SimpleNamespace(quiet=True))
+
+    with pytest.raises(SystemExit) as excinfo:
+        htgettoken.ttl2secs(value, "--ttl")
+
+    assert excinfo.value.code == 1
+
+
+@pytest.mark.parametrize(
+    "path, expected",
+    [
+        ("/dev/stdout", True),
+        ("/dev/stderr", True),
+        ("/dev/fd/1", True),
+        ("/tmp/token", False),
+        ("token", False),
+    ],
+)
+def test_is_dev_file(path, expected):
+    assert htgettoken.isDevFile(path) is expected
+
+
+def test_parseargs_uses_valid_x509_cert_dir(monkeypatch, tmp_path):
+    parser = OptionParser()
+    parser.add_option("--capath")
+    monkeypatch.setenv("X509_CERT_DIR", str(tmp_path))
+
+    htgettoken.parseargs(parser, [])
+
+    assert htgettoken.options.capath == str(tmp_path)
+
+
+def test_parseargs_ignores_invalid_x509_cert_dir(monkeypatch, tmp_path):
+    parser = OptionParser()
+    parser.add_option("--capath")
+    missing = tmp_path / "missing"
+    monkeypatch.setenv("X509_CERT_DIR", str(missing))
+
+    htgettoken.parseargs(parser, [])
+
+    assert htgettoken.options.capath is None
+
+
+def test_parseargs_preserves_explicit_invalid_capath(monkeypatch, tmp_path):
+    parser = OptionParser()
+    parser.add_option("--capath")
+    missing = tmp_path / "missing"
+    monkeypatch.delenv("X509_CERT_DIR", raising=False)
+
+    htgettoken.parseargs(parser, ["--capath", str(missing)])
+
+    assert htgettoken.options.capath == str(missing)
+
+
+def test_vaulthost_newpool_omits_empty_ca_directory(monkeypatch):
+    captured = {}
+
+    def fake_pool(host, **kwargs):
+        captured["host"] = host
+        captured["kwargs"] = kwargs
+        return SimpleNamespace(close=lambda: None)
+
+    monkeypatch.setattr(urllib3, "HTTPSConnectionPool", fake_pool)
+    monkeypatch.setattr(
+        htgettoken,
+        "options",
+        SimpleNamespace(vaultcertname=None, capath="", cafile="/tmp/cert.pem"),
+    )
+    host = htgettoken.vaulthost(urllib3.util.parse_url("https://vault.example:8200"))
+    host.ips = ["127.0.0.1"]
+
+    host.newpool()
+
+    assert captured["host"] == "127.0.0.1"
+    assert captured["kwargs"]["ca_cert_dir"] is None
+    assert captured["kwargs"]["ca_certs"] == "/tmp/cert.pem"
+    assert captured["kwargs"]["assert_hostname"] == "vault.example"
+    assert captured["kwargs"]["port"] == 8200
+
+
+def test_vaulthost_newpool_preserves_ca_directory(monkeypatch, tmp_path):
+    captured = {}
+
+    def fake_pool(host, **kwargs):
+        captured["kwargs"] = kwargs
+        return SimpleNamespace(close=lambda: None)
+
+    monkeypatch.setattr(urllib3, "HTTPSConnectionPool", fake_pool)
+    monkeypatch.setattr(
+        htgettoken,
+        "options",
+        SimpleNamespace(vaultcertname="alias.example", capath=str(tmp_path), cafile=""),
+    )
+    host = htgettoken.vaulthost(urllib3.util.parse_url("https://vault.example:8200"))
+    host.ips = ["127.0.0.1"]
+
+    host.newpool()
+
+    assert captured["kwargs"]["ca_cert_dir"] == str(tmp_path)
+    assert captured["kwargs"]["assert_hostname"] == "alias.example"
+
+
+def test_get_vault_token_reuses_short_enough_token(monkeypatch):
+    monkeypatch.setattr(htgettoken, "vaultserver", "https://vault.example:8200")
+    monkeypatch.setattr(htgettoken, "options", SimpleNamespace(quiet=True))
+
+    token = htgettoken.getVaultToken(
+        3600,
+        {"auth": {"client_token": "vault-token", "lease_duration": 60}},
+    )
+
+    assert token == "vault-token"
+
+
+def test_get_vault_token_exchanges_long_token(monkeypatch):
+    class FakeVault(object):
+        def __init__(self):
+            self.requests = []
+
+        def request(self, path, headers=None, data=None):
+            self.requests.append((path, headers, json.loads(data.decode())))
+            body = json.dumps({"auth": {"client_token": "exchanged-token"}})
+            return SimpleNamespace(data=body.encode())
+
+    fake_vault = FakeVault()
+    monkeypatch.setattr(htgettoken, "vault", fake_vault)
+    monkeypatch.setattr(htgettoken, "vaultserver", "https://vault.example:8200")
+    monkeypatch.setattr(
+        htgettoken,
+        "options",
+        SimpleNamespace(quiet=True, debug=False, vaulttokenttl="300s"),
+    )
+
+    token = htgettoken.getVaultToken(
+        300,
+        {"auth": {"client_token": "original-token", "lease_duration": 3600}},
+    )
+
+    assert token == "exchanged-token"
+    assert fake_vault.requests == [
+        (
+            "/v1/auth/token/create",
+            {"X-Vault-Token": "original-token"},
+            {"ttl": "300s", "renewable": "false"},
+        )
+    ]

@@ -31,6 +31,19 @@ source .venv/bin/activate
 Use `./bootstrap.sh --help` for options, including a custom virtual
 environment path and system dependency handling.
 
+## tests
+
+Unit tests use pytest and do not require a Vault server:
+```
+source .venv/bin/activate
+pytest
+coverage run -m pytest
+coverage report -m
+```
+
+The older shell regression tests still require a live Vault/token issuer
+configuration in `tests/.regress-config`.
+
 htgettoken and Vault are also integrated with 
 [HTCondor](https://htcondor.readthedocs.io/en/latest/admin-manual/file-and-cred-transfer.html#using-vault-as-the-oauth-client).
 It is available in HTCondor versions 9.0.6 and later.
