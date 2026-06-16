@@ -29,7 +29,20 @@ decode_base64_url() {
   if [ $len -eq 2 ]; then result="$1"'=='
   elif [ $len -eq 3 ]; then result="$1"'=' 
   fi
-  echo "$result" | tr '_-' '/+' | base64 --decode
+  if base64 --help 2>&1 | grep -q -- '--decode'; then
+    echo "$result" | tr '_-' '/+' | base64 --decode
+  else
+    echo "$result" | tr '_-' '/+' | base64 -D
+  fi
+}
+
+
+epoch_to_date() {
+    if date --date=@0 >/dev/null 2>&1; then
+        date --date=@"$1"
+    else
+        date -r "$1"
+    fi
 }
 
 
@@ -53,7 +66,7 @@ human_dates() {
         w1=${wrd/,/}
         if [[ "$w1" =~ ^[0-9]+$ ]]; then
             # field is entirely numeric
-            echo -n "\"$(date --date=@$w1)\""
+            echo -n "\"$(epoch_to_date "$w1")\""
             if [ "$wrd" != "$w1" ]; then
                 # add the comma back
                 echo ','

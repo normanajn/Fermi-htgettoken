@@ -107,7 +107,11 @@ if [ -z "$BEARER_TOKEN_FILE" ]; then
 fi
 
 if ! $GOTVTFILE; then
-    ARGHASH="$(echo "${HTGETTOKENARGS[@]}"|md5sum -)"
+    if command -v md5sum >/dev/null 2>&1; then
+        ARGHASH="$(echo "${HTGETTOKENARGS[@]}"|md5sum -)"
+    else
+        ARGHASH="$(echo "${HTGETTOKENARGS[@]}"|md5 -q)"
+    fi
     ARGHASH="${ARGHASH%% *}"
     VTFILE="/tmp/vt_u$(id -u).sh-$ARGHASH"
     HTGETTOKENARGS+=("--vaulttokenfile=$VTFILE")
@@ -193,7 +197,7 @@ BACKGROUND_PID=$!
 
 cleanup()
 {
-    if kill -- -$BACKGROUND_PID 2>/dev/null; then
+    if kill -TERM -$BACKGROUND_PID 2>/dev/null; then
         wait 2>/dev/null
         rm -f $BEARER_TOKEN_FILE $BEARER_TOKEN_FILE.log
     else

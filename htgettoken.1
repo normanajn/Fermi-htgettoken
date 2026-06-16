@@ -309,6 +309,8 @@ The default is $X509_CERT_DIR if it is set, or otherwise the default is
 .B \-\-web-open-command=command
 The command to run to open a web URL.  The default is no command if 
 $SSH_CLIENT is set, otherwise the default is 
+.BR open
+on macOS and
 .BR xdg-open .
 If no command is defined then the user will be prompted to open the
 URL manually.  See also the BROWSER environment variable below.
@@ -326,7 +328,11 @@ option.
 .B "BROWSER"
 Colon-separated list of web browsers that
 .B xdg-open
-will attempt to invoke if it is the selected web open command. 
+will attempt to invoke if it is the selected web open command.
+This is only used by the default browser-opening setup on platforms
+where
+.B xdg-open
+is selected.
 The default is no browser if the DISPLAY
 environment variable is not set; otherwise, the default is a list of
 common web browsers as defined by the xdg-open command, excluding
@@ -352,7 +358,9 @@ with a "ForwardAgent=yes" option.  To add a key to the agent use
 .TP
 .B "SSH_CLIENT"
 If set, there is no default web open command.  If not set, the default
-web open command is 
+web open command is
+.BR open
+on macOS and
 .BR xdg-open .
 .TP
 .B "XDG_RUNTIME_DIR"

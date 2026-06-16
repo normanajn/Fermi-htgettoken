@@ -53,10 +53,23 @@ if _default_cafile == '':
         _try_cafile = '/etc/ssl/certs/ca-certificates.crt'
         if os.path.isfile(_try_cafile):
             _default_cafile = _try_cafile
+        else:
+            # Homebrew OpenSSL default on macOS.
+            _try_cafile = '/opt/homebrew/etc/openssl@3/cert.pem'
+            if os.path.isfile(_try_cafile):
+                _default_cafile = _try_cafile
+            else:
+                # Intel Homebrew OpenSSL default on macOS.
+                _try_cafile = '/usr/local/etc/openssl@3/cert.pem'
+                if os.path.isfile(_try_cafile):
+                    _default_cafile = _try_cafile
 # prefer grid-security default capath
 _default_capath = "/etc/grid-security/certificates"
-if _paths.capath and not os.path.isdir(_default_capath):
-    _default_capath = _paths.capath
+if not os.path.isdir(_default_capath):
+    if _paths.capath and os.path.isdir(_paths.capath):
+        _default_capath = _paths.capath
+    else:
+        _default_capath = ''
 
 defaults = {
     "cafile": _default_cafile,
@@ -178,10 +191,13 @@ class vaulthost:
     def newpool(self):
         if self.pool != None:
             self.pool.close()
+        capath = options.capath
+        if capath == '':
+            capath = None
         self.pool = urllib3.HTTPSConnectionPool(self.ips[0],
                             timeout=urllib3.util.Timeout(connect=2, read=10),
                             assert_hostname=self.hostalias, port=self.port,
-                            ca_cert_dir=options.capath, ca_certs=options.cafile)
+                            ca_cert_dir=capath, ca_certs=options.cafile)
 
     def request(self, path, headers=None, params=None, data=None, ignore_400=False):
         if len(self.ips) == 0:
@@ -253,6 +269,11 @@ def parseargs(parser, argv):
     #  the options file.
     if options.capath is None:
         options.capath = os.getenv('X509_CERT_DIR') or defaults['capath']
+    if options.capath == '':
+        options.capath = None
+    elif not os.path.isdir(options.capath):
+        if os.getenv('X509_CERT_DIR') == options.capath:
+            options.capath = None
 
 
 def getVaultToken(vaulttokensecs, response):
@@ -604,7 +625,7 @@ def main(args=None):
     parser.add_option("--web-open-command",
                       metavar="command",
                       help="Command to execute to open a URL in a web browser " +
-                      '[default: "xdg-open" unless $SSH_CLIENT is set]')
+                      '[default: "open" on macOS, "xdg-open" elsewhere, unless $SSH_CLIENT is set]')
 
     # Change the default handler for SIGINT from raising a KeyboardInterrupt
     #  (which is ignored by urllib) to SIG_DFL (which exits)

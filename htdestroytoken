@@ -20,7 +20,13 @@ VERBOSE=true
 RMREFRESH=false
 HTGETOPTS=""
 CAFILE=""
-CAPATH="${X509_CERT_DIR:-/etc/grid-security/certificates}"
+if [ -n "$X509_CERT_DIR" ]; then
+    CAPATH="$X509_CERT_DIR"
+elif [ -d /etc/grid-security/certificates ]; then
+    CAPATH="/etc/grid-security/certificates"
+else
+    CAPATH=""
+fi
 for ARG; do
     case $ARG in
         -h) usage;;

@@ -3,3 +3,5 @@ htgettoken.egg-info/
 dist/
 man1/
 __pycache__/
+*.pyc
+.venv/

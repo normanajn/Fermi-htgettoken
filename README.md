@@ -20,6 +20,17 @@ Alternatively, it can be installed from
 [pypi](https://pypi.org/project/htgettoken/)
 with `pip install htgettoken`.
 
+For a checkout-based install on macOS or Linux, use the bootstrap script.
+It creates a repository-local virtual environment and installs this checkout
+into it:
+```
+./bootstrap.sh
+source .venv/bin/activate
+```
+
+Use `./bootstrap.sh --help` for options, including a custom virtual
+environment path and system dependency handling.
+
 htgettoken and Vault are also integrated with 
 [HTCondor](https://htcondor.readthedocs.io/en/latest/admin-manual/file-and-cred-transfer.html#using-vault-as-the-oauth-client).
 It is available in HTCondor versions 9.0.6 and later.
