@@ -314,6 +314,28 @@ on macOS and
 .BR xdg-open .
 If no command is defined then the user will be prompted to open the
 URL manually.  See also the BROWSER environment variable below.
+.TP
+.B \-\-headless
+Run OIDC authentication without opening a local web browser, for use on
+machines with no display.  This never runs a web-open command, keeps OIDC
+enabled even when there is no controlling terminal (so it works in a
+pipe), and displays the device authentication URL and user code on
+standard error so the login can be completed from any other device, such
+as a phone.  If the optional
+.B qrcode
+Python module is installed, a scannable QR code of the URL is also shown.
+The OIDC poll timeout is raised to the
+.I \-\-polltimeout
+default of 300 seconds to allow time to complete the login elsewhere.
+Note that the first authentication for an issuer still requires a human
+to complete the OIDC login in a browser once; after that, non-interactive
+methods such as kerberos or ssh-agent can be used.
+.TP
+.B \-\-polltimeout=seconds
+The maximum number of seconds to wait for OIDC authentication to be
+completed before giving up.  The default is 120, or 300 when
+.I \-\-headless
+is given.
 
 .SH "ENVIRONMENT"
 The following optional environment variables affect the operation of
@@ -452,6 +474,15 @@ present, for example to register ssh-agent keys for later passwordless use:
 .nf
 htgettoken -a htvaultprod.fnal.gov -i amsc --nokerberos --nossh
 htgettoken -a htvaultprod.fnal.gov -i amsc --registerssh
+.fi
+.RE
+.PP
+To authenticate on a machine with no web browser (for example over ssh),
+printing a URL and code to complete the login from a phone or laptop:
+.PP
+.RS
+.nf
+htgettoken -a htvaultprod.fnal.gov -i dune --headless
 .fi
 .RE
 .PP

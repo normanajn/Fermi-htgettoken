@@ -103,6 +103,46 @@ def logerr(*args, **kwargs):
     print(" ".join(map(str,args)), file=sys.stderr, **kwargs)
 
 
+def displayHeadlessAuth(auth_url, usercode):
+    """Display the oidc device URL and code on stderr so the authentication
+    can be completed from a separate device (no local browser).  If the
+    optional 'qrcode' module is installed, also render a scannable QR code
+    of the URL.  Everything goes to stderr so it is visible regardless of
+    where the token output is being sent.
+    """
+    logerr("")
+    logerr("Complete the authentication from any browser (for example on")
+    logerr("your phone) by opening this URL:")
+    logerr("")
+    logerr("    " + auth_url)
+    logerr("")
+    if usercode is not None:
+        line = "  When prompted, enter code:  " + usercode + "  "
+        border = "+" + ("-" * len(line)) + "+"
+        logerr(border)
+        logerr("|" + line + "|")
+        logerr(border)
+        logerr("")
+    try:
+        import qrcode
+    except ImportError:
+        logerr("(install the 'qrcode' Python module to show a scannable "
+               "QR code of the URL)")
+        return
+    try:
+        qr = qrcode.QRCode(border=2)
+        qr.add_data(auth_url)
+        qr.make(fit=True)
+        logerr("Or scan this QR code:")
+        logerr("")
+        qr.print_ascii(out=sys.stderr, invert=True)
+        sys.stderr.flush()
+        logerr("")
+    except Exception:
+        # never let QR rendering break authentication
+        pass
+
+
 def usage(parser, msg):
     """Print usage and exit.
     """
@@ -626,6 +666,17 @@ def main(args=None):
                       metavar="command",
                       help="Command to execute to open a URL in a web browser " +
                       '[default: "open" on macOS, "xdg-open" elsewhere, unless $SSH_CLIENT is set]')
+    parser.add_option("--headless",
+                      action="store_true", default=False,
+                      help="run without opening a local browser: never run a "
+                      "web-open command, keep oidc enabled even with no "
+                      "terminal, display the device URL and code (and a QR "
+                      "code if the qrcode module is installed) on stderr, and "
+                      "use the longer --polltimeout")
+    parser.add_option("--polltimeout",
+                      type="int", metavar="seconds",
+                      help="maximum seconds to wait for oidc authentication to "
+                      "be completed [default: 120, or 300 with --headless]")
 
     # Change the default handler for SIGINT from raising a KeyboardInterrupt
     #  (which is ignored by urllib) to SIG_DFL (which exits)
@@ -729,13 +780,24 @@ def main(args=None):
             # to parse stdout
             http.client.HTTPConnection.debuglevel = 1
 
-    if not options.nooidc and not sys.stdout.isatty() \
+    # In headless mode oidc is driven from another device, so keep it
+    #  enabled even with no terminal; otherwise disable it in the
+    #  background where no one could complete a browser flow.
+    if not options.nooidc and not options.headless and not sys.stdout.isatty() \
                 and not sys.stderr.isatty() and not sys.stdin.isatty():
         if options.verbose:
             log("Disabling oidc because running in the background")
         options.nooidc = True
 
-    if options.web_open_command is None:
+    # Resolve the oidc poll timeout default: longer when headless because a
+    #  human has to complete the flow on a separate device.
+    if options.polltimeout is None:
+        options.polltimeout = 300 if options.headless else 120
+
+    if options.headless:
+        # never try to launch a local browser when headless
+        options.web_open_command = ""
+    elif options.web_open_command is None:
         sshclient = os.getenv("SSH_CLIENT")
         if sshclient is None:
             if sys.platform == 'darwin':
@@ -1123,16 +1185,22 @@ def main(args=None):
         if auth_url == "":
             fatal("'auth_url' is empty in data from %s" % vaultserver)
 
-        log()
-        log("Complete the authentication at:")
-        log("    " + auth_url)
+        usercode = data.get('user_code')
+        if options.headless:
+            displayHeadlessAuth(auth_url, usercode)
+        else:
+            log()
+            log("Complete the authentication at:")
+            log("    " + auth_url)
+            if usercode is not None:
+                log("When prompted, enter code " + usercode)
         if 'user_code' in data:
-            log("When prompted, enter code " + data['user_code'])
             del data['user_code']
-         
+
         opencmd = options.web_open_command
         if opencmd == "":
-            log("No web open command defined, please copy/paste the above to any web browser")
+            if not options.headless:
+                log("No web open command defined, please copy/paste the above to any web browser")
         else:
             # Don't use python's webbrowser library; it tries too many things
             browser = os.getenv("BROWSER")
@@ -1158,7 +1226,11 @@ def main(args=None):
                 log("Couldn't open web browser with '%s', please open URL manually" % opencmd)
 
         if not options.quiet:
-            log("Waiting for response in web browser")
+            if options.headless:
+                log("Waiting up to %d seconds for the authentication to be "
+                    "completed" % options.polltimeout)
+            else:
+                log("Waiting for response in web browser")
         pollinterval = 0
         data['client_nonce'] = nonce
         datastr = ''
@@ -1184,8 +1256,9 @@ def main(args=None):
         secswaited = 0
         while True:
             try:
-                if secswaited > 120:
-                    fatal("Polling for response took longer than 2 minutes")
+                if secswaited > options.polltimeout:
+                    fatal("Polling for response took longer than %d seconds"
+                          % options.polltimeout)
                 if options.debug:
                     log("waiting for " + str(pollinterval) + " seconds")
                 time.sleep(pollinterval)

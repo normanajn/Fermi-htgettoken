@@ -1,5 +1,5 @@
 <!-- Creator     : groff version 1.24.1 -->
-<!-- CreationDate: Sat Oct 10 16:16:36 2026 -->
+<!-- CreationDate: Sat Oct 10 17:21:19 2026 -->
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
 "http://www.w3.org/TR/html4/loose.dtd">
 <html>
@@ -419,6 +419,32 @@ otherwise the default is <b>open</b> on macOS and
 be prompted to open the URL manually. See also the BROWSER
 environment variable below.</p>
 
+<p style="margin-left:6%;"><b>--headless</b></p>
+
+<p style="margin-left:15%;">Run OIDC authentication without
+opening a local web browser, for use on machines with no
+display. This never runs a web-open command, keeps OIDC
+enabled even when there is no controlling terminal (so it
+works in a pipe), and displays the device authentication URL
+and user code on standard error so the login can be
+completed from any other device, such as a phone. If the
+optional <b>qrcode</b> Python module is installed, a
+scannable QR code of the URL is also shown. The OIDC poll
+timeout is raised to the <i>--polltimeout</i> default of 300
+seconds to allow time to complete the login elsewhere. Note
+that the first authentication for an issuer still requires a
+human to complete the OIDC login in a browser once; after
+that, non-interactive methods such as kerberos or ssh-agent
+can be used.</p>
+
+
+<p style="margin-left:6%;"><b>--polltimeout=seconds</b></p>
+
+<p style="margin-left:15%;">The maximum number of seconds
+to wait for OIDC authentication to be completed before
+giving up. The default is 120, or 300 when <i>--headless</i>
+is given.</p>
+
 <h2>ENVIRONMENT
 <a name="ENVIRONMENT"></a>
 </h2>
@@ -554,6 +580,14 @@ passwordless use:</p>
 <p style="margin-left:15%; margin-top: 1em">htgettoken -a
 htvaultprod.fnal.gov -i amsc --nokerberos --nossh <br>
 htgettoken -a htvaultprod.fnal.gov -i amsc --registerssh</p>
+
+<p style="margin-left:6%; margin-top: 1em">To authenticate
+on a machine with no web browser (for example over ssh),
+printing a URL and code to complete the login from a phone
+or laptop:</p>
+
+<p style="margin-left:15%; margin-top: 1em">htgettoken -a
+htvaultprod.fnal.gov -i dune --headless</p>
 
 <p style="margin-left:6%; margin-top: 1em">To request a
 reduced set of scopes and a restricted audience via token
