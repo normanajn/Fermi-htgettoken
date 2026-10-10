@@ -83,6 +83,17 @@ export HTGETTOKENOPTS="-a htvaultprod.fnal.gov -i mu2e"
 htdestroytoken -f
 .fi
 .RE
+.PP
+To fully reset so the next
+.B htgettoken
+prompts for a new OIDC (web browser) login:
+.PP
+.RS
+.nf
+htdestroytoken -f -a htvaultprod.fnal.gov -i mu2e
+htgettoken -a htvaultprod.fnal.gov -i mu2e --headless
+.fi
+.RE
 
 .SH AUTHOR
 Dave Dykstra

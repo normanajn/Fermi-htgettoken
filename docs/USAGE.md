@@ -21,6 +21,7 @@ For the exhaustive option reference, see the man pages
 - [Inspecting a token](#inspecting-a-token)
 - [Keeping a token renewed: httokensh](#keeping-a-token-renewed-httokensh)
 - [Removing tokens](#removing-tokens)
+- [Resetting so it prompts you again](#resetting-so-it-prompts-you-again)
 - [Environment variables](#environment-variables)
 - [Configuration precedence](#configuration-precedence)
 - [Troubleshooting](#troubleshooting)
@@ -64,6 +65,27 @@ Set the server and issuer once per shell so later commands are short:
 ```
 export HTGETTOKENOPTS="-a htvaultprod.fnal.gov -i nova"
 htgettoken
+```
+
+Get a token and immediately inspect what you received:
+
+```
+htgettoken -a htvaultprod.fnal.gov -i mu2e
+htdecodetoken -H
+```
+
+Request a non-default role, and write the token to an explicit location
+instead of the default discovery path:
+
+```
+htgettoken -a htvaultprod.fnal.gov -i mu2e -r production -o /tmp/mu2e.token
+```
+
+On a machine with no browser, use `--headless` (see
+[Headless / unattended use](#headless--unattended-use)):
+
+```
+htgettoken -a htvaultprod.fnal.gov -i dune --headless
 ```
 
 ## Choosing an authentication method
@@ -263,18 +285,58 @@ Notes:
 htdestroytoken
 ```
 
-To also delete the cached **refresh token** in Vault — forcing a brand
-new OIDC authentication next time — add `-f` and enough options to locate
-the vault path:
+This deletes the local files only. Because you may still have a Kerberos
+ticket or ssh-agent key, the next `htgettoken` run can re-authenticate
+**silently** through those — it will not necessarily prompt you.
+
+To delete by hand instead:
 
 ```
-htdestroytoken -f -a htvaultprod.fnal.gov -i nova
+rm -f "${BEARER_TOKEN_FILE:-${XDG_RUNTIME_DIR:-/tmp}/bt_u$(id -u)}"   # bearer token
+rm -f "${VAULT_TOKEN_FILE:-/tmp/vt_u$(id -u)}"                        # vault token
 ```
 
-Removing only the local tokens does not clear Vault's server-side cache
-of refresh and bearer tokens; a subsequent non-OIDC `htgettoken` run may
-return the same cached bearer token unless you force a fresh one with
-`--minsecs`.
+## Resetting so it prompts you again
+
+"Prompt again" means forcing a fresh OIDC (browser) login. The browser
+flow is only reused when nothing else can mint a token, so you need to
+clear the **server-side refresh token** in Vault, not just the local
+files.
+
+Cleanest reset — removes the refresh token and the local tokens, so the
+next run drops into the OIDC flow:
+
+```
+htdestroytoken -f -a htvaultprod.fnal.gov -i mu2e
+htgettoken -a htvaultprod.fnal.gov -i mu2e --headless
+```
+
+`-f` runs `htgettoken` to find the vault path, so pass enough options to
+locate it (`-a`/`-i`, plus `-r` for a non-default role), or set them in
+`$HTGETTOKENOPTS`.
+
+To guarantee the browser prompt even when a Kerberos ticket or ssh-agent
+key is present, disable those methods for the fresh login:
+
+```
+htdestroytoken -f -a htvaultprod.fnal.gov -i mu2e
+htgettoken -a htvaultprod.fnal.gov -i mu2e --nokerberos --nossh --headless
+```
+
+You can also force htgettoken to re-learn its credentials by deleting the
+cached credkey, which makes the next run do OIDC:
+
+```
+rm -f ~/.config/htgettoken/credkey-mu2e-default
+```
+
+**Caveat:** without `-f`, Vault may still hand back a *cached* bearer
+token on the next non-OIDC run. If you cleared only local files and get a
+token that looks stale, force a fresh mint with a large `--minsecs`:
+
+```
+htgettoken -a htvaultprod.fnal.gov -i mu2e --minsecs=600
+```
 
 ## Environment variables
 
