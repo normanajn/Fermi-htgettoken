@@ -1,4 +1,8 @@
 include COPYING README.md MANIFEST.in
 include bootstrap.sh
-include ht*.1
+include man/ht*.1
 include *.spec
+include docs/*.md
+include docs/*.html
+global-exclude *.pyc
+prune src/*/__pycache__

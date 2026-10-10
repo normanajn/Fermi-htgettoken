@@ -1,7 +1,7 @@
 htgettoken-*.tar.gz
 htgettoken.egg-info/
 dist/
-man1/
+man/man1/
 __pycache__/
 *.pyc
 .venv/

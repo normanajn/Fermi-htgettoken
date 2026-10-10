@@ -52,6 +52,38 @@ $HTGETTOKENOPTS environment variable.
 If this option is given and the removal of the refresh token fails,
 the command will exit and not remove the vault or bearer tokens.
 
+.SH EXAMPLES
+.PP
+To remove the local bearer and vault tokens:
+.PP
+.RS
+.nf
+htdestroytoken
+.fi
+.RE
+.PP
+To additionally force removal of the cached refresh token in vault,
+forcing a fresh OIDC authentication on the next
+.B htgettoken
+run (sufficient options to locate the vault path must be supplied, here
+for the nova issuer on
+.BR htvaultprod.fnal.gov ):
+.PP
+.RS
+.nf
+htdestroytoken -f -a htvaultprod.fnal.gov -i nova
+.fi
+.RE
+.PP
+The same with the server and issuer taken from the environment:
+.PP
+.RS
+.nf
+export HTGETTOKENOPTS="-a htvaultprod.fnal.gov -i mu2e"
+htdestroytoken -f
+.fi
+.RE
+
 .SH AUTHOR
 Dave Dykstra
 

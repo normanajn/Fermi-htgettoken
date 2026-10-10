@@ -1,0 +1,187 @@
+# Building and deploying htgettoken
+
+This document covers building `htgettoken` from source, running its tests,
+producing PyPI distributions, and building RPMs. It assumes the `src/`
+project layout:
+
+```
+htgettoken/
+├── src/htgettoken/__init__.py   # Python package (the htgettoken program)
+├── scripts/                     # shell programs: htdecodetoken, htdestroytoken, httokensh
+├── man/                         # man-page sources (*.1)
+├── docs/                        # rendered man pages (*.html) and guides
+├── tests/                       # pytest unit tests (tests/unit) + shell regression tests
+├── setup.cfg / setup.py / pyproject.toml
+├── htgettoken.spec              # RPM spec
+└── Makefile
+```
+
+## 1. Prerequisites
+
+| Purpose | Needs |
+|---|---|
+| Build / run | Python >= 3.9 (project targets 3.5+), `pip`, `build` |
+| Runtime deps | `gssapi`, `paramiko`, `urllib3` (installed automatically) |
+| System deps for `gssapi` | Kerberos dev headers + a C toolchain (see below) |
+| Man pages | `groff` (for `make man`) |
+| PyPI upload | `twine` |
+| RPM build | `rpm-build`, `rpmdevtools`, and the Python build macros (`python3-devel`, `pyproject-rpm-macros`) |
+
+System Kerberos / build headers:
+
+- RHEL / Alma / Rocky: `dnf install krb5-devel gcc python3-devel`
+- Debian / Ubuntu: `apt install libkrb5-dev gcc python3-dev`
+- macOS: Kerberos ships with the OS; install `groff` via Homebrew for man
+  pages. The `bootstrap.sh` script handles macOS setup.
+
+## 2. Build from source (developer setup)
+
+The bootstrap script creates a repository-local virtual environment in
+`.venv`, installs system dependencies where it can, and installs this
+checkout in editable mode:
+
+```
+./bootstrap.sh
+source .venv/bin/activate
+```
+
+Equivalent manual steps:
+
+```
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip setuptools wheel build
+python -m pip install -e ".[test]"
+```
+
+Editable install works with the `src/` layout: `import htgettoken`
+resolves to `src/htgettoken`, the `htgettoken` command is generated from
+the `console_scripts` entry point, and the three shell programs in
+`scripts/` are installed onto `PATH`.
+
+## 3. Run the tests
+
+Unit tests (no Vault server required):
+
+```
+source .venv/bin/activate
+pytest                      # or: python -m pytest -q
+coverage run -m pytest
+coverage report -m
+```
+
+`setup.cfg` sets `testpaths = tests/unit`, so `pytest` with no arguments
+runs the unit suite. The older shell regression tests in `tests/`
+(`001-oidcauth` … `015-checkgroupsub`, driven by `tests/regress-check`)
+require a live Vault / token-issuer configuration in
+`tests/.regress-config` and are not part of the unit run.
+
+## 4. Man pages
+
+```
+make man          # regenerate docs/*.html from man/*.1 (needs groff)
+make man1         # populate man/man1/ for local `man` reading
+MANPATH="$PWD/man:$MANPATH" man htgettoken
+```
+
+## 5. Build PyPI distributions
+
+Build the sdist and wheel (PEP 517) into `dist/`:
+
+```
+make dist                   # == python -m build
+```
+
+Validate metadata before uploading:
+
+```
+python -m twine check dist/*
+```
+
+Expected artifacts:
+
+- `dist/htgettoken-<version>-py3-none-any.whl`
+- `dist/htgettoken-<version>.tar.gz`
+
+The wheel contains the `htgettoken` package, the three shell programs as
+wheel data scripts, and the `htgettoken` console-script entry point. The
+sdist additionally carries `man/`, `docs/`, the spec, and bootstrap.
+
+### Upload
+
+Test first against TestPyPI, then release to PyPI:
+
+```
+python -m twine upload --repository testpypi dist/*
+# verify install from TestPyPI, then:
+python -m twine upload dist/*
+```
+
+Use an API token (`__token__` as the username) configured in
+`~/.pypirc` or via `TWINE_USERNAME` / `TWINE_PASSWORD`.
+
+## 6. Build RPMs
+
+The RPM is driven by `htgettoken.spec`, which builds the wheel with the
+Fedora/EL Python macros (`%py3_build_wheel` / `%py3_install_wheel`),
+installs the man pages from `man/`, creates the `httokendecode` symlink,
+and ships `README.md` and `docs/USAGE.md` as package docs.
+
+### 6a. Local rpmbuild
+
+Produce the source tarball expected by the spec's
+`%autosetup -n htgettoken-<version>` (built from committed HEAD, so commit
+or tag first):
+
+```
+make sources                # git archive -> htgettoken-<version>.tar.gz
+```
+
+Then build:
+
+```
+VERSION=$(sed -n 's/^Version: //p' htgettoken.spec)
+mkdir -p ~/rpmbuild/SOURCES
+cp htgettoken-$VERSION.tar.gz ~/rpmbuild/SOURCES/
+rpmbuild -ba htgettoken.spec
+```
+
+Results land in `~/rpmbuild/RPMS/noarch/` (binary) and
+`~/rpmbuild/SRPMS/` (source RPM). Install locally with:
+
+```
+dnf install ~/rpmbuild/RPMS/noarch/htgettoken-$VERSION-*.noarch.rpm
+```
+
+### 6b. Clean-room build with mock
+
+To build against a specific target distribution in an isolated chroot,
+build the SRPM first, then hand it to `mock`:
+
+```
+rpmbuild -bs htgettoken.spec
+mock -r alma+epel-9-x86_64 ~/rpmbuild/SRPMS/htgettoken-$VERSION-*.src.rpm
+```
+
+### 6c. Koji / OSG
+
+The `make sources` tarball is the input used by koji builds. Released
+RPMs are distributed through the OSG yum repositories; after enabling the
+OSG repos a user installs with `yum install htgettoken` (see README).
+
+## 7. Release checklist
+
+See `RELEASE_PROCEDURE` for the authoritative steps. In summary:
+
+1. Bump the version in `src/htgettoken/__init__.py` **and** `setup.cfg`.
+2. Bump the version and add a changelog entry in `htgettoken.spec`.
+3. `make man` if any man-page source changed.
+4. Commit, open a PR, merge.
+5. Tag `vX.Y` (or `vX.Y-Z` if the spec release is not 1) and push tags.
+6. Build and upload PyPI artifacts (section 5); draft a GitHub release.
+
+## 8. Clean up
+
+```
+make clean        # remove dist/, build/, egg-info, man/man1, source tarball
+```
