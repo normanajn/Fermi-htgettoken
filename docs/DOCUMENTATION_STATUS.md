@@ -23,6 +23,17 @@ docs/                        rendered man pages (*.html) + guides (USAGE, BUILD,
 tests/unit/                  pytest unit suite; tests/ also holds shell regression tests
 ```
 
+## Features
+
+- **Headless OIDC** (`--headless`): runs OIDC with no local browser —
+  suppresses the web-open command, keeps OIDC enabled with no TTY, prints
+  the device URL and code to stderr (boxed, plus a QR code when the
+  optional `qrcode` module is installed), and raises the OIDC poll timeout
+  to 300s. `--polltimeout=<seconds>` makes the timeout configurable.
+  Optional dependency exposed as the `qr` extra (`pip install
+  htgettoken[qr]`). Covered by unit tests and verified end-to-end against
+  htvaultprod.fnal.gov.
+
 ## What was done
 
 - Replaced the generic/example-host EXAMPLES in all four man pages with

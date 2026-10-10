@@ -1,4 +1,5 @@
 import json
+import sys
 from optparse import OptionParser
 from types import SimpleNamespace
 
@@ -117,6 +118,47 @@ def test_vaulthost_newpool_preserves_ca_directory(monkeypatch, tmp_path):
 
     assert captured["kwargs"]["ca_cert_dir"] == str(tmp_path)
     assert captured["kwargs"]["assert_hostname"] == "alias.example"
+
+
+def test_display_headless_auth_shows_url_and_boxed_code(capfd, monkeypatch):
+    # force the no-qrcode path so the box is deterministic
+    monkeypatch.setitem(sys.modules, "qrcode", None)
+
+    htgettoken.displayHeadlessAuth("https://issuer.example/device/abc", "WXYZ-1234")
+
+    err = capfd.readouterr().err
+    assert "https://issuer.example/device/abc" in err
+    assert "WXYZ-1234" in err
+    # the code is drawn in an ASCII box
+    assert "+--" in err
+    assert "When prompted, enter code:" in err
+    # qrcode not importable -> the install hint is shown
+    assert "qrcode" in err
+
+
+def test_display_headless_auth_without_user_code(capfd, monkeypatch):
+    monkeypatch.setitem(sys.modules, "qrcode", None)
+
+    htgettoken.displayHeadlessAuth("https://issuer.example/device/abc", None)
+
+    err = capfd.readouterr().err
+    assert "https://issuer.example/device/abc" in err
+    # no code means no box
+    assert "When prompted, enter code:" not in err
+
+
+def test_display_headless_auth_survives_qrcode_errors(capfd, monkeypatch):
+    class BrokenQR(object):
+        def QRCode(self, *args, **kwargs):
+            raise RuntimeError("boom")
+
+    monkeypatch.setitem(sys.modules, "qrcode", BrokenQR())
+
+    # must not raise even though QR rendering blows up
+    htgettoken.displayHeadlessAuth("https://issuer.example/device/abc", "CODE-9999")
+
+    err = capfd.readouterr().err
+    assert "CODE-9999" in err
 
 
 def test_get_vault_token_reuses_short_enough_token(monkeypatch):

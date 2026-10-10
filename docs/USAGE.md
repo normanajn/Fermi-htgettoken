@@ -15,6 +15,7 @@ For the exhaustive option reference, see the man pages
 - [Concepts](#concepts)
 - [Getting a token](#getting-a-token)
 - [Choosing an authentication method](#choosing-an-authentication-method)
+- [Headless / unattended use](#headless--unattended-use)
 - [Issuers and roles](#issuers-and-roles)
 - [Discovering which roles you can use](#discovering-which-roles-you-can-use)
 - [Inspecting a token](#inspecting-a-token)
@@ -88,7 +89,69 @@ htgettoken -a htvaultprod.fnal.gov -i amsc --registerssh
 
 OIDC is automatically disabled when `htgettoken` detects it is running in
 the background (no TTY on stdin/stdout/stderr), since no one could
-complete a browser flow.
+complete a browser flow. The `--headless` option (below) overrides this.
+
+## Headless / unattended use
+
+"Headless" here means running on a machine with **no local web browser**
+(a worker node, a container, an ssh session). There are two distinct
+cases.
+
+### No browser on the machine, but a human is available elsewhere
+
+Use `--headless`. It never tries to launch a browser, keeps OIDC enabled
+even with no terminal, and prints the device URL and code to **stderr** so
+you can complete the login from any other device (phone, laptop):
+
+```
+htgettoken -a htvaultprod.fnal.gov -i dune --headless
+```
+
+Output:
+
+```
+Complete the authentication from any browser (for example on
+your phone) by opening this URL:
+
+    https://cilogon.org/device/?user_code=NK3-PKM-QG7
+
++-----------------------------------------+
+|  When prompted, enter code:  NK3-PKM-QG7  |
++-----------------------------------------+
+```
+
+If the optional `qrcode` module is installed, a scannable QR code of the
+URL is also printed:
+
+```
+pip install "htgettoken[qr]"      # or: pip install qrcode
+```
+
+`--headless` raises the OIDC poll timeout to 300 seconds (from the default
+120) to allow time to finish on the other device. Tune it with
+`--polltimeout=<seconds>`.
+
+### No human at all (service accounts, cron, CI)
+
+A fully non-interactive run cannot use OIDC — the identity provider
+requires a human in a browser. The model is: **bootstrap once
+interactively, then renew non-interactively.**
+
+1. **One-time bootstrap** (establishes the cached *credkey* in
+   `~/.config/htgettoken/credkey-<issuer>-<role>`): run `--headless` once,
+   or supply `--credkey=<key>` if the account's credkey is known, which
+   skips OIDC entirely.
+2. **Non-interactive renewal** with a Kerberos keytab (the standard
+   service-account path):
+
+   ```
+   kinit -kt /path/to/service.keytab <principal>
+   htgettoken -a htvaultprod.fnal.gov -i mu2e        # no browser, no TTY
+   ```
+
+   Once a credkey is cached, kerberos (or ssh-agent) authentication needs
+   no terminal and no browser. `httokensh` can then keep a long job's
+   token renewed (see below).
 
 ## Issuers and roles
 
