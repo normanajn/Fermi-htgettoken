@@ -43,6 +43,38 @@ instead in the human-readable form used by default by the
 .B date
 command.
 
+.SH EXAMPLES
+.PP
+To decode the bearer token found automatically by WLCG Bearer Token
+Discovery (for example one just obtained with
+.B htgettoken
+for the dune issuer on
+.BR htvaultprod.fnal.gov ):
+.PP
+.RS
+.nf
+htgettoken -a htvaultprod.fnal.gov -i dune
+htdecodetoken
+.fi
+.RE
+.PP
+To decode a specific token file and show times in human-readable form:
+.PP
+.RS
+.nf
+htdecodetoken -H /tmp/bt_u$(id -u)
+.fi
+.RE
+.PP
+To decode a token piped on standard input and also show the algorithm
+header:
+.PP
+.RS
+.nf
+echo "$BEARER_TOKEN" | htdecodetoken -a -
+.fi
+.RE
+
 .SH AUTHOR
 Dave Dykstra
 

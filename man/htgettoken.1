@@ -377,30 +377,101 @@ option.
 
 .SH EXAMPLES
 .PP
-To get a new access token for an issuer called "dune" from a vault
-server while showing all intermediate steps:
+The examples below use the Fermilab production vault server
+.B htvaultprod.fnal.gov
+and the issuer names
+.BR nova ,
+.BR dune ,
+.BR mu2e ,
+and
+.BR amsc ,
+which are known to be configured on that server.  Substitute the issuer
+for the experiment or project you belong to.
+.PP
+To get a new access token for the "dune" issuer, letting
+.B htgettoken
+choose an authentication method automatically (kerberos if a ticket is
+present, then ssh-agent, then OIDC in a web browser):
 .PP
 .RS
 .nf
-htgettoken -v -a htvault.example.com -i dune
+htgettoken -a htvaultprod.fnal.gov -i dune
 .fi
 .RE
 .PP
-To read default options from a server (which includes an issuer and
-vault server and possibly other options) while choosing the "prod"
-role:
+To do the same while showing every intermediate step, which is the best
+way to diagnose authentication or role problems:
 .PP
 .RS
 .nf
-htgettoken -s htduneopts.fnal.gov -r prod
+htgettoken -v -a htvaultprod.fnal.gov -i dune
 .fi
 .RE
 .PP
-To always have a default vault address:
+To request a non-default role (roles map to different token scopes as
+configured in vault by the experiment):
 .PP
 .RS
 .nf
-export HTGETTOKENOPTS="-a htvault.example.com"
+htgettoken -a htvaultprod.fnal.gov -i mu2e -r production
+.fi
+.RE
+.PP
+To discover which roles your credentials may use, run with
+.I \-v
+and read the vault paths reported during authentication; if a role is not
+configured the server returns a
+.RB \(dq "role could not be found" \(dq
+error naming the role you asked for.  The authoritative list of roles for
+an issuer is maintained by that experiment's credential administrators.
+.PP
+To set a default vault server and issuer once per shell so later commands
+can be shortened, using the HTGETTOKENOPTS environment variable:
+.PP
+.RS
+.nf
+export HTGETTOKENOPTS="-a htvaultprod.fnal.gov -i nova"
+htgettoken
+htdecodetoken
+.fi
+.RE
+.PP
+To read default options (vault server, issuer, and possibly role) from an
+options server over https and only override the role on the command line:
+.PP
+.RS
+.nf
+htgettoken -s htvaultprod.fnal.gov -r production
+.fi
+.RE
+.PP
+To force OIDC (web browser) authentication even when a kerberos ticket is
+present, for example to register ssh-agent keys for later passwordless use:
+.PP
+.RS
+.nf
+htgettoken -a htvaultprod.fnal.gov -i amsc --nokerberos --nossh
+htgettoken -a htvaultprod.fnal.gov -i amsc --registerssh
+.fi
+.RE
+.PP
+To request a reduced set of scopes and a restricted audience via token
+exchange (the reduced token is not cached in vault):
+.PP
+.RS
+.nf
+htgettoken -a htvaultprod.fnal.gov -i dune \\
+    --scopes=compute.read \\
+    --audience=https://some.service.fnal.gov
+.fi
+.RE
+.PP
+To write the bearer token to an explicit location instead of the default
+discovery path:
+.PP
+.RS
+.nf
+htgettoken -a htvaultprod.fnal.gov -i mu2e -o /tmp/mu2e.token
 .fi
 .RE
 

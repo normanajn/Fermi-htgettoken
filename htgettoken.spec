@@ -38,7 +38,7 @@ htgettoken gets OIDC bearer tokens by interacting with Hashicorp vault
 
 %files
 %license COPYING
-%doc README.md
+%doc README.md docs/USAGE.md
 %{_bindir}/*
 %{_datadir}/man/man1/*
 %{python3_sitelib}/*
@@ -61,9 +61,9 @@ htgettoken gets OIDC bearer tokens by interacting with Hashicorp vault
 (cd %{buildroot}%{_bindir}/; ln -s htdecodetoken httokendecode)
 # install man pages
 mkdir -p %{buildroot}%{_datadir}/man/man1
-gzip -c %{name}.1 >%{buildroot}%{_datadir}/man/man1/%{name}.1.gz
+gzip -c man/%{name}.1 >%{buildroot}%{_datadir}/man/man1/%{name}.1.gz
 for f in %{name} htdestroytoken htdecodetoken httokensh; do
-    gzip -c $f.1 >%{buildroot}%{_datadir}/man/man1/$f.1.gz
+    gzip -c man/$f.1 >%{buildroot}%{_datadir}/man/man1/$f.1.gz
 done
 ln -s htdecodetoken.1 %{buildroot}%{_datadir}/man/man1/httokendecode.1.gz
 

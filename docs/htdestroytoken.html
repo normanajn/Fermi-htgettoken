@@ -1,11 +1,11 @@
-<!-- Creator     : groff version 1.22.3 -->
-<!-- CreationDate: Thu Nov 13 15:57:54 2025 -->
+<!-- Creator     : groff version 1.24.1 -->
+<!-- CreationDate: Sat Oct 10 16:16:36 2026 -->
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
 "http://www.w3.org/TR/html4/loose.dtd">
 <html>
 <head>
 <meta name="generator" content="groff -Thtml, see www.gnu.org">
-<meta http-equiv="Content-Type" content="text/html; charset=US-ASCII">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="Content-Style" content="text/css">
 <style type="text/css">
        p       { margin-top: 0; margin-bottom: 0; vertical-align: top }
@@ -24,6 +24,7 @@
 <a href="#SYNOPSIS">SYNOPSIS</a><br>
 <a href="#DESCRIPTION">DESCRIPTION</a><br>
 <a href="#OPTIONS">OPTIONS</a><br>
+<a href="#EXAMPLES">EXAMPLES</a><br>
 <a href="#AUTHOR">AUTHOR</a><br>
 <a href="#COPYRIGHT">COPYRIGHT</a><br>
 <a href="#SEE ALSO">SEE ALSO</a><br>
@@ -36,8 +37,8 @@
 </h2>
 
 
-<p style="margin-left:11%; margin-top: 1em">htdestroytoken
-&minus; remove bearer and vault tokens</p>
+<p style="margin-left:6%; margin-top: 1em">htdestroytoken -
+remove bearer and vault tokens</p>
 
 <h2>SYNOPSIS
 <a name="SYNOPSIS"></a>
@@ -45,7 +46,7 @@
 
 
 
-<p style="margin-left:11%; margin-top: 1em"><b>htdestroytoken</b>
+<p style="margin-left:6%; margin-top: 1em"><b>htdestroytoken</b>
 [-h] [-q] [-f [htgettoken options]]&quot;</p>
 
 <h2>DESCRIPTION
@@ -54,13 +55,13 @@
 
 
 
-<p style="margin-left:11%; margin-top: 1em"><b>htdestroytoken</b>
+<p style="margin-left:6%; margin-top: 1em"><b>htdestroytoken</b>
 by default removes a bearer token found by WLCG Bearer Token
 Discovery and also removes a vault token found either by the
 environment variable $VAULT_TOKEN_FILE or in the default
 location used by <b>htgettoken</b>.</p>
 
-<p style="margin-left:11%; margin-top: 1em">Note that the
+<p style="margin-left:6%; margin-top: 1em">Note that the
 vault server additionally caches refresh tokens and bearer
 tokens, so this alone does not completely clear them. The
 <i>-f</i> option (described below) can remove the refresh
@@ -69,83 +70,111 @@ used and <b>htgettoken</b> is subsequently run and gets a
 new vault token with one of the non-oidc authentication
 methods, it is possible that the same bearer token might be
 returned from the vault cache unless a new one is forced to
-be retrieved with an <b>htgettoken</b>
-<i>&minus;&minus;minsecs</i> option.</p>
+be retrieved with an <b>htgettoken</b> <i>--minsecs</i>
+option.</p>
 
 <h2>OPTIONS
 <a name="OPTIONS"></a>
 </h2>
 
 
-<p style="margin-left:11%; margin-top: 1em">The following
+<p style="margin-left:6%; margin-top: 1em">The following
 options are recognized:</p>
 
 <table width="100%" border="0" rules="none" frame="void"
        cellspacing="0" cellpadding="0">
 <tr valign="top" align="left">
-<td width="11%"></td>
+<td width="6%"></td>
 <td width="3%">
 
 
-<p><b>&minus;h</b></p></td>
-<td width="8%"></td>
-<td width="32%">
+<p><b>-h</b></p></td>
+<td width="6%"></td>
+<td width="26%">
 
 
 <p>Show help message.</p></td>
-<td width="46%">
+<td width="59%">
 </td></tr>
 <tr valign="top" align="left">
-<td width="11%"></td>
+<td width="6%"></td>
 <td width="3%">
 
 
-<p><b>&minus;q</b></p></td>
-<td width="8%"></td>
-<td width="32%">
+<p style="margin-top: 1em"><b>-q</b></p></td>
+<td width="6%"></td>
+<td width="26%">
 
 
-<p>Do removals silently.</p></td>
-<td width="46%">
+<p style="margin-top: 1em">Do removals silently.</p></td>
+<td width="59%">
 </td></tr>
 </table>
 
-<p style="margin-left:11%;"><b>&minus;f [htgettoken
+<p style="margin-left:6%;"><b>-f [htgettoken
 options]</b></p>
 
-<p style="margin-left:22%;">Force a removal of the refresh
+<p style="margin-left:15%;">Force a removal of the refresh
 token in vault before removal of the vault token, if the
 vault token is valid. This runs <b>htgettoken</b> to locate
 the path in vault to remove, so sufficient options to locate
-that path such as <i>&minus;a</i>, <i>&minus;i</i> and
-possibly <i>&minus;r</i> need to either be passed on the
-rest of the command line or in the $HTGETTOKENOPTS
-environment variable. If this option is given and the
-removal of the refresh token fails, the command will exit
-and not remove the vault or bearer tokens.</p>
+that path such as <i>-a</i>, <i>-i</i> and possibly
+<i>-r</i> need to either be passed on the rest of the
+command line or in the $HTGETTOKENOPTS environment variable.
+If this option is given and the removal of the refresh token
+fails, the command will exit and not remove the vault or
+bearer tokens.</p>
+
+<h2>EXAMPLES
+<a name="EXAMPLES"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">To remove the
+local bearer and vault tokens:</p>
+
+
+<p style="margin-left:15%; margin-top: 1em">htdestroytoken</p>
+
+<p style="margin-left:6%; margin-top: 1em">To additionally
+force removal of the cached refresh token in vault, forcing
+a fresh OIDC authentication on the next <b>htgettoken</b>
+run (sufficient options to locate the vault path must be
+supplied, here for the nova issuer on
+<b>htvaultprod.fnal.gov</b>):</p>
+
+<p style="margin-left:15%; margin-top: 1em">htdestroytoken
+-f -a htvaultprod.fnal.gov -i nova</p>
+
+<p style="margin-left:6%; margin-top: 1em">The same with
+the server and issuer taken from the environment:</p>
+
+<p style="margin-left:15%; margin-top: 1em">export
+HTGETTOKENOPTS=&quot;-a htvaultprod.fnal.gov -i mu2e&quot;
+<br>
+htdestroytoken -f</p>
 
 <h2>AUTHOR
 <a name="AUTHOR"></a>
 </h2>
 
 
-<p style="margin-left:11%; margin-top: 1em">Dave
-Dykstra</p>
+<p style="margin-left:6%; margin-top: 1em">Dave Dykstra</p>
 
 <h2>COPYRIGHT
 <a name="COPYRIGHT"></a>
 </h2>
 
 
-<p style="margin-left:11%; margin-top: 1em">Copyright
-&copy; 2023 Fermi National Accelerator Laboratory</p>
+<p style="margin-left:6%; margin-top: 1em">Copyright &copy;
+2023 Fermi National Accelerator Laboratory</p>
 
 <h2>SEE ALSO
 <a name="SEE ALSO"></a>
 </h2>
 
 
-<p style="margin-left:11%; margin-top: 1em">htgettoken(1),
+<p style="margin-left:6%; margin-top: 1em">htgettoken(1),
 htdecodetoken(1)</p>
 <hr>
 </body>

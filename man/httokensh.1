@@ -70,6 +70,39 @@ In addition to htgettoken options, the following options are recognized by
 .BR \-h , \ \-\-help
 Show a help message and exit.
 
+.SH EXAMPLES
+.PP
+To start an interactive shell for the dune issuer in which the bearer
+token is kept renewed until the shell exits:
+.PP
+.RS
+.nf
+httokensh -a htvaultprod.fnal.gov -i dune -- $SHELL
+.fi
+.RE
+.PP
+To run a single command with a continuously renewed token, for the mu2e
+issuer with a non-default role:
+.PP
+.RS
+.nf
+httokensh -a htvaultprod.fnal.gov -i mu2e -r production -- \\
+    my_long_running_job --input data.root
+.fi
+.RE
+.PP
+With the server and issuer taken from the environment, the options before
+the required
+.B \-\-
+separator may be omitted:
+.PP
+.RS
+.nf
+export HTGETTOKENOPTS="-a htvaultprod.fnal.gov -i amsc"
+httokensh -- ./submit_jobs.sh
+.fi
+.RE
+
 .SH AUTHOR
 Dave Dykstra
 

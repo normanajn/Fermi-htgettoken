@@ -6,7 +6,28 @@ refresh tokens using the
 [htvault-config package](https://github.com/fermitools/htvault-config).
 
 For details on its usage please see the
-[man page](https://htmlpreview.github.io/?https://github.com/fermitools/htgettoken/blob/master/htgettoken.html).
+[man page](https://htmlpreview.github.io/?https://github.com/fermitools/htgettoken/blob/master/docs/htgettoken.html).
+
+For a task-oriented guide with worked examples (getting, inspecting,
+renewing and removing tokens, choosing an authentication method, and
+discovering which issuer roles you can use), see
+[docs/USAGE.md](docs/USAGE.md). The examples there use the Fermilab
+production vault server `htvaultprod.fnal.gov`.
+
+## documentation
+
+The man-page sources are the `man/ht*.1` files; their HTML renderings
+(`docs/ht*.html`) are checked in and regenerated with `make man`. A
+task-oriented guide lives in [docs/USAGE.md](docs/USAGE.md). To read the
+man pages in place on this checkout without installing them system-wide:
+
+```
+make man1
+MANPATH="$PWD/man:$MANPATH" man htgettoken
+```
+
+`make man1` populates `man/man1/` and also installs an `httokendecode`
+alias for `htdecodetoken`, matching the packaged layout.
 
 Packaging for Red Hat Enterprise Linux systems is included.  Rpms are
 distributed in the
@@ -30,6 +51,12 @@ source .venv/bin/activate
 
 Use `./bootstrap.sh --help` for options, including a custom virtual
 environment path and system dependency handling.
+
+For full build and deployment instructions, including producing PyPI
+distributions and building RPMs, see [docs/BUILD.md](docs/BUILD.md). The
+project uses a `src/` layout: the Python package is in `src/htgettoken/`,
+the shell programs (`htdecodetoken`, `htdestroytoken`, `httokensh`) are in
+`scripts/`, man-page sources in `man/`, and tests in `tests/`.
 
 ## tests
 
@@ -60,12 +87,12 @@ integration.
 A few additional helpful commands are bundled with htgettoken.
 Click on each one below to see their man pages.
 
-- [htdecodetoken/httokendecode](https://htmlpreview.github.io/?https://github.com/fermitools/htgettoken/blob/master/htdecodetoken.html) --
+- [htdecodetoken/httokendecode](https://htmlpreview.github.io/?https://github.com/fermitools/htgettoken/blob/master/docs/htdecodetoken.html) --
   decodes JSON Web Tokens that it finds either according to a given
   filename or based on the
   [WLCG Bearer Token Discovery](https://zenodo.org/record/3937438#.YUDw7aBOlTY)
   standard if no filename is given.
-- [htdestroytoken](https://htmlpreview.github.io/?https://github.com/fermitools/htgettoken/blob/master/htdestroytoken.html) --
+- [htdestroytoken](https://htmlpreview.github.io/?https://github.com/fermitools/htgettoken/blob/master/docs/htdestroytoken.html) --
   removes bearer and vault tokens
-- [httokensh](https://htmlpreview.github.io/?https://github.com/fermitools/htgettoken/blob/master/httokensh.html) --
+- [httokensh](https://htmlpreview.github.io/?https://github.com/fermitools/htgettoken/blob/master/docs/httokensh.html) --
   keeps the bearer token renewed as long as a command it starts runs
