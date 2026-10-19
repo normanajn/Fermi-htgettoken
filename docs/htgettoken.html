@@ -1,5 +1,5 @@
 <!-- Creator     : groff version 1.24.1 -->
-<!-- CreationDate: Sat Oct 10 17:21:19 2026 -->
+<!-- CreationDate: Mon Oct 19 16:46:44 2026 -->
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
 "http://www.w3.org/TR/html4/loose.dtd">
 <html>
@@ -437,6 +437,47 @@ human to complete the OIDC login in a browser once; after
 that, non-interactive methods such as kerberos or ssh-agent
 can be used.</p>
 
+<p style="margin-left:6%;"><b>--ssoapprove=method</b></p>
+
+<p style="margin-left:15%;">Approve this run&rsquo;s own
+OIDC device request automatically instead of waiting for a
+person on another device. After the device URL is shown,
+<b>htgettoken</b> logs in to CILogon&rsquo;s Fermilab
+identity provider with the optional
+<b>requests_fermi_sso</b> Python package, using
+<i>method</i> <b>kerberos</b>, <b>yubikey</b> (the PIV
+certificate on a YubiKey; prompts for the PIN unless
+<i>--ssopinfile</i> is given), or <b>password</b> (account
+from <b>$FERMI_USER</b>, then <b>$USER</b>; password from
+<b>$FERMI_PASSWORD</b>). Implies <i>--headless</i>. Only
+CILogon device URLs are handled. If the approval fails the
+reasons are printed; with a terminal attached the URL can
+still be completed by hand before <i>--polltimeout</i>
+expires, without one <b>htgettoken</b> exits with an error
+immediately. OIDC is only reached when the cached vault
+token and the kerberos and ssh-agent methods all fail, so
+this option matters mostly when the refresh token in vault
+has expired.</p>
+
+<p style="margin-left:6%;"><b>--ssocookiefile=path</b></p>
+
+<p style="margin-left:15%;">With <i>--ssoapprove</i>, a
+cookie jar (written mode 600) that is loaded before the
+login and saved after it, so a still-live identity provider
+session is reused. Treat it like a password.</p>
+
+<p style="margin-left:6%;"><b>--ssopinfile=path</b></p>
+
+<p style="margin-left:15%;">With
+<i>--ssoapprove=yubikey</i>, a file (mode 600) holding the
+YubiKey PIV PIN, for runs with no terminal.</p>
+
+<p style="margin-left:6%;"><b>--ssoidp=entityid</b></p>
+
+<p style="margin-left:15%;">With <i>--ssoapprove</i>, the
+identity provider to select at CILogon. The default is
+Fermilab, <b>https://idp.fnal.gov/idp/shibboleth</b>.</p>
+
 
 <p style="margin-left:6%;"><b>--polltimeout=seconds</b></p>
 
@@ -588,6 +629,15 @@ or laptop:</p>
 
 <p style="margin-left:15%; margin-top: 1em">htgettoken -a
 htvaultprod.fnal.gov -i dune --headless</p>
+
+<p style="margin-left:6%; margin-top: 1em">To approve the
+OIDC device request automatically with a YubiKey (or
+<b>kerberos</b> for a ticket accepted by the Fermilab
+identity provider), when vault no longer holds a usable
+refresh token:</p>
+
+<p style="margin-left:15%; margin-top: 1em">htgettoken -a
+htvaultprod.fnal.gov -i mu2e --ssoapprove=yubikey</p>
 
 <p style="margin-left:6%; margin-top: 1em">To request a
 reduced set of scopes and a restricted audience via token

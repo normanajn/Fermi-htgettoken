@@ -4,6 +4,8 @@
 #  gssapi
 #  paramiko
 #  urllib3
+# Optional, only for --ssoapprove:
+#  requests_fermi_sso (https://github.com/normanajn/Fermilab-SSO-AccessLib)
 #
 # This source file is Copyright (c) 2020, FERMI NATIONAL
 #   ACCELERATOR LABORATORY.  All rights reserved.
@@ -314,6 +316,76 @@ def parseargs(parser, argv):
     elif not os.path.isdir(options.capath):
         if os.getenv('X509_CERT_DIR') == options.capath:
             options.capath = None
+
+
+# methods --ssoapprove accepts; the requests_fermi_sso auth_method names
+ssoapprovemethods = ("kerberos", "yubikey", "password")
+
+# hosts whose device page requests_fermi_sso knows how to complete
+ssoapprovehosts = ("cilogon.org", "test.cilogon.org")
+
+
+def ssoApproveDevice(auth_url, usercode, method, cookiefile=None,
+                     pinfile=None, idp=None):
+    """Approve this process's own oidc device request at CILogon by
+    logging in through Fermilab SSO with the requests_fermi_sso package,
+    instead of waiting for a human on another device.  Returns True if
+    CILogon accepted the login; the vault poll that follows is the final
+    confirmation.  Every failure is reported and returns False so the
+    caller can decide whether to keep waiting for a manual login.
+    """
+    host = (urllib3.util.parse_url(auth_url).host or "").lower()
+    if host not in ssoapprovehosts:
+        logerr("--ssoapprove only handles CILogon device URLs, not " + host)
+        return False
+    try:
+        from requests_fermi_sso import FermiSSOSession
+    except ImportError as e:
+        logerr("--ssoapprove needs the requests_fermi_sso package: " + str(e))
+        return False
+
+    kwargs = {"auth_method": method}
+    if idp:
+        kwargs["cilogon_idp"] = idp
+    if usercode is not None:
+        kwargs["cilogon_user_code"] = usercode
+    if cookiefile:
+        kwargs["cookie_file"] = os.path.expanduser(cookiefile)
+    if method == "password":
+        # same variables fermi-sso-probe reads; never taken from the
+        #  command line, where other users could see it
+        user = os.getenv("FERMI_USER", os.getenv("USER", ""))
+        password = os.getenv("FERMI_PASSWORD")
+        if not password:
+            logerr("--ssoapprove=password needs $FERMI_PASSWORD")
+            return False
+        kwargs["userpass"] = user + ":" + password
+    hop = None
+    try:
+        if method == "yubikey":
+            from fermi_sso_yubikey import YubiKeyCertHop
+            hop = YubiKeyCertHop(
+                pin_source=os.path.expanduser(pinfile) if pinfile else None)
+            kwargs["cert_hop"] = hop
+        session = FermiSSOSession(**kwargs)
+        if not options.quiet:
+            logerr("Approving the device request through Fermilab SSO with " +
+                   method)
+        result = session.approve_cilogon_device(auth_url)
+    except Exception as e:
+        logerr("Fermilab SSO approval failed: " + expandexception(e))
+        return False
+    finally:
+        if hop is not None:
+            hop.close()
+    if not result.ok:
+        logerr("Fermilab SSO approval failed:")
+        for reason in result.reasons:
+            logerr("    " + reason)
+        return False
+    if not options.quiet:
+        logerr("CILogon accepted the Fermilab SSO login")
+    return True
 
 
 def getVaultToken(vaulttokensecs, response):
@@ -673,6 +745,26 @@ def main(args=None):
                       "terminal, display the device URL and code (and a QR "
                       "code if the qrcode module is installed) on stderr, and "
                       "use the longer --polltimeout")
+    parser.add_option("--ssoapprove",
+                      type="choice", metavar="method",
+                      choices=list(ssoapprovemethods),
+                      help="approve the oidc device request automatically by "
+                      "logging in to Fermilab SSO with the requests_fermi_sso "
+                      "package, using method kerberos, yubikey, or password "
+                      "($FERMI_USER/$FERMI_PASSWORD); implies --headless")
+    parser.add_option("--ssocookiefile",
+                      metavar="path",
+                      help="with --ssoapprove, Fermilab SSO cookie jar to "
+                      "load and save (mode 600) so a live identity provider "
+                      "session is reused")
+    parser.add_option("--ssopinfile",
+                      metavar="path",
+                      help="with --ssoapprove=yubikey, file (mode 600) holding "
+                      "the PIV PIN instead of prompting on the terminal")
+    parser.add_option("--ssoidp",
+                      metavar="entityid",
+                      help="with --ssoapprove, identity provider to select "
+                      "at CILogon [default: Fermilab]")
     parser.add_option("--polltimeout",
                       type="int", metavar="seconds",
                       help="maximum seconds to wait for oidc authentication to "
@@ -739,6 +831,8 @@ def main(args=None):
         options.nooidc = True
         options.nokerberos = True
         options.nossh = True
+    if options.ssoapprove is not None:
+        options.headless = True
 
     # calculate vault token ttl and minttl in seconds
     vaulttokensecs = ttl2secs(options.vaulttokenttl, "--vaulttokenttl")
@@ -1224,6 +1318,17 @@ def main(args=None):
                 pass
             if cp is None or cp.returncode != 0:
                 log("Couldn't open web browser with '%s', please open URL manually" % opencmd)
+
+        if options.ssoapprove is not None:
+            approved = ssoApproveDevice(auth_url, usercode, options.ssoapprove,
+                                        options.ssocookiefile,
+                                        options.ssopinfile, options.ssoidp)
+            if not approved:
+                # with a person around the URL above still works; without
+                #  one, waiting out --polltimeout would only delay the error
+                if not (sys.stdin.isatty() or sys.stderr.isatty()):
+                    fatal("automatic Fermilab SSO approval failed")
+                logerr("Complete the authentication manually at the URL above")
 
         if not options.quiet:
             if options.headless:
