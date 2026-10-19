@@ -318,8 +318,11 @@ def parseargs(parser, argv):
             options.capath = None
 
 
-# methods --ssoapprove accepts; the requests_fermi_sso auth_method names
-ssoapprovemethods = ("kerberos", "yubikey", "password")
+# methods --ssoapprove accepts; the requests_fermi_sso auth_method names.
+#  Not kerberos: vault takes FNAL.GOV tickets, but the Fermilab SSO
+#  identity provider is in the separate FERMI.WIN.FNAL.GOV realm, so the
+#  ticket htgettoken uses for vault never works there.
+ssoapprovemethods = ("yubikey", "password")
 
 # hosts whose device page requests_fermi_sso knows how to complete
 ssoapprovehosts = ("cilogon.org", "test.cilogon.org")
@@ -750,7 +753,7 @@ def main(args=None):
                       choices=list(ssoapprovemethods),
                       help="approve the oidc device request automatically by "
                       "logging in to Fermilab SSO with the requests_fermi_sso "
-                      "package, using method kerberos, yubikey, or password "
+                      "package, using method yubikey or password "
                       "($FERMI_USER/$FERMI_PASSWORD); implies --headless")
     parser.add_option("--ssocookiefile",
                       metavar="path",

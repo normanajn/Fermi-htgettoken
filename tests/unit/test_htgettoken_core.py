@@ -227,8 +227,17 @@ def _fake_fermi_sso(monkeypatch, result=None, raises=None):
                 raise raises
             return result
 
+    class FakeHop(object):
+        def __init__(self, pin_source=None):
+            calls["pin_source"] = pin_source
+
+        def close(self):
+            calls["hop_closed"] = True
+
     module = SimpleNamespace(FermiSSOSession=FakeSession)
     monkeypatch.setitem(sys.modules, "requests_fermi_sso", module)
+    monkeypatch.setitem(sys.modules, "fermi_sso_yubikey",
+                        SimpleNamespace(YubiKeyCertHop=FakeHop))
     monkeypatch.setattr(htgettoken, "options", SimpleNamespace(quiet=False))
     return calls
 
@@ -240,16 +249,18 @@ def test_sso_approve_passes_url_code_and_method(monkeypatch, capfd):
     calls = _fake_fermi_sso(monkeypatch, _FakeResult(True))
 
     assert htgettoken.ssoApproveDevice(
-        CILOGON_URL, "N3X-2R4-GRR", "kerberos", cookiefile="~/jar",
-        idp="https://idp.example/shib")
+        CILOGON_URL, "N3X-2R4-GRR", "yubikey", cookiefile="~/jar",
+        pinfile="~/pin", idp="https://idp.example/shib")
 
     assert calls["url"] == CILOGON_URL
     kwargs = calls["kwargs"]
-    assert kwargs["auth_method"] == "kerberos"
+    assert kwargs["auth_method"] == "yubikey"
     assert kwargs["cilogon_user_code"] == "N3X-2R4-GRR"
     assert kwargs["cilogon_idp"] == "https://idp.example/shib"
     assert not kwargs["cookie_file"].startswith("~")
     assert "userpass" not in kwargs
+    assert not calls["pin_source"].startswith("~")
+    assert calls["hop_closed"]
     assert "CILogon accepted" in capfd.readouterr().err
 
 
@@ -257,7 +268,7 @@ def test_sso_approve_reports_reasons_on_failure(monkeypatch, capfd):
     _fake_fermi_sso(monkeypatch, _FakeResult(
         False, ["CILogon reported: Error: User code not found."]))
 
-    assert not htgettoken.ssoApproveDevice(CILOGON_URL, None, "kerberos")
+    assert not htgettoken.ssoApproveDevice(CILOGON_URL, None, "yubikey")
 
     assert "User code not found" in capfd.readouterr().err
 
@@ -265,7 +276,7 @@ def test_sso_approve_reports_reasons_on_failure(monkeypatch, capfd):
 def test_sso_approve_turns_exceptions_into_failure(monkeypatch, capfd):
     _fake_fermi_sso(monkeypatch, raises=ValueError("bad jar"))
 
-    assert not htgettoken.ssoApproveDevice(CILOGON_URL, None, "kerberos")
+    assert not htgettoken.ssoApproveDevice(CILOGON_URL, None, "yubikey")
 
     assert "bad jar" in capfd.readouterr().err
 
@@ -274,7 +285,7 @@ def test_sso_approve_refuses_non_cilogon_urls(monkeypatch, capfd):
     calls = _fake_fermi_sso(monkeypatch, _FakeResult(True))
 
     assert not htgettoken.ssoApproveDevice(
-        "https://issuer.example/device/abc", "X", "kerberos")
+        "https://issuer.example/device/abc", "X", "yubikey")
 
     assert "url" not in calls
     assert "only handles CILogon" in capfd.readouterr().err
@@ -284,7 +295,7 @@ def test_sso_approve_without_the_package(monkeypatch, capfd):
     monkeypatch.setitem(sys.modules, "requests_fermi_sso", None)
     monkeypatch.setattr(htgettoken, "options", SimpleNamespace(quiet=False))
 
-    assert not htgettoken.ssoApproveDevice(CILOGON_URL, None, "kerberos")
+    assert not htgettoken.ssoApproveDevice(CILOGON_URL, None, "yubikey")
 
     assert "requests_fermi_sso" in capfd.readouterr().err
 
@@ -307,3 +318,8 @@ def test_sso_approve_password_needs_environment(monkeypatch, capfd):
 
     assert "kwargs" not in calls
     assert "FERMI_PASSWORD" in capfd.readouterr().err
+
+
+def test_sso_approve_does_not_offer_kerberos():
+    # vault takes FNAL.GOV tickets; the SSO identity provider is FERMI.WIN
+    assert "kerberos" not in htgettoken.ssoapprovemethods

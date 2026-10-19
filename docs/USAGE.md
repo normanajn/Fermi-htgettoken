@@ -166,9 +166,13 @@ htgettoken -a htvaultprod.fnal.gov -i mu2e --ssoapprove=yubikey
 
 | method | credential | notes |
 |---|---|---|
-| `kerberos` | `kinit` ticket | pingprod's principal is `HTTP/pingprod.fnal.gov@FERMI.WIN.FNAL.GOV`; check with `kgetcred` |
 | `yubikey` | PIV certificate | prompts for the PIN, or `--ssopinfile=FILE` (mode 600) |
 | `password` | `$FERMI_USER`, `$FERMI_PASSWORD` | service accounts only; MFA-enrolled accounts cannot use it |
+
+Kerberos is deliberately not a method. Fermilab has two separate
+Kerberos realms: Vault accepts the usual **FNAL.GOV** ticket, but the SSO
+identity provider (pingprod) is in **FERMI.WIN.FNAL.GOV**, so the ticket
+that logs you in to Vault cannot approve the CILogon request.
 
 Other options: `--ssocookiefile=FILE` reuses a live identity provider
 session from a cookie jar, and `--ssoidp=ENTITYID` selects a different

@@ -33,16 +33,16 @@ tests/unit/                  pytest unit suite; tests/ also holds shell regressi
   Optional dependency exposed as the `qr` extra (`pip install
   htgettoken[qr]`). Covered by unit tests and verified end-to-end against
   htvaultprod.fnal.gov.
-- **Automatic device approval** (`--ssoapprove=kerberos|yubikey|password`,
+- **Automatic device approval** (`--ssoapprove=yubikey|password`,
   with `--ssocookiefile`, `--ssopinfile`, `--ssoidp`): after the device
   URL is shown, logs in to CILogon's Fermilab identity provider with the
   optional `requests_fermi_sso` package (0.3.0+) and approves the request.
-  Implies `--headless`. On failure prints the reasons, then waits for a
+  Implies `--headless`. No Kerberos method: Vault uses the FNAL.GOV realm,
+  the SSO identity provider the separate FERMI.WIN.FNAL.GOV realm. On failure prints the reasons, then waits for a
   manual login if a terminal is attached, otherwise exits immediately.
-  Unit tests cover the helper with a stand-in package. Live: the failure
-  path (Kerberos refused at pingprod) and `--ssoapprove=yubikey` end to
-  end (tokens stored) both verified 2026-10-19 against
-  htvaultprod.fnal.gov.
+  Unit tests cover the helper with a stand-in package. Live:
+  `--ssoapprove=yubikey` end to end (tokens stored) and the no-terminal
+  failure path both verified 2026-10-19 against htvaultprod.fnal.gov.
 
 ## What was done
 

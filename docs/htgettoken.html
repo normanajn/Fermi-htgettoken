@@ -1,5 +1,5 @@
 <!-- Creator     : groff version 1.24.1 -->
-<!-- CreationDate: Mon Oct 19 16:46:44 2026 -->
+<!-- CreationDate: Mon Oct 19 16:56:33 2026 -->
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
 "http://www.w3.org/TR/html4/loose.dtd">
 <html>
@@ -445,11 +445,13 @@ person on another device. After the device URL is shown,
 <b>htgettoken</b> logs in to CILogon&rsquo;s Fermilab
 identity provider with the optional
 <b>requests_fermi_sso</b> Python package, using
-<i>method</i> <b>kerberos</b>, <b>yubikey</b> (the PIV
-certificate on a YubiKey; prompts for the PIN unless
-<i>--ssopinfile</i> is given), or <b>password</b> (account
-from <b>$FERMI_USER</b>, then <b>$USER</b>; password from
-<b>$FERMI_PASSWORD</b>). Implies <i>--headless</i>. Only
+<i>method</i> <b>yubikey</b> (the PIV certificate on a
+YubiKey; prompts for the PIN unless <i>--ssopinfile</i> is
+given) or <b>password</b> (account from <b>$FERMI_USER</b>,
+then <b>$USER</b>; password from <b>$FERMI_PASSWORD</b>).
+Implies <i>--headless</i>. Kerberos is not offered: vault
+accepts FNAL.GOV tickets, but the Fermilab SSO identity
+provider is in the separate FERMI.WIN.FNAL.GOV realm. Only
 CILogon device URLs are handled. If the approval fails the
 reasons are printed; with a terminal attached the URL can
 still be completed by hand before <i>--polltimeout</i>
@@ -631,10 +633,8 @@ or laptop:</p>
 htvaultprod.fnal.gov -i dune --headless</p>
 
 <p style="margin-left:6%; margin-top: 1em">To approve the
-OIDC device request automatically with a YubiKey (or
-<b>kerberos</b> for a ticket accepted by the Fermilab
-identity provider), when vault no longer holds a usable
-refresh token:</p>
+OIDC device request automatically with a YubiKey, when vault
+no longer holds a usable refresh token:</p>
 
 <p style="margin-left:15%; margin-top: 1em">htgettoken -a
 htvaultprod.fnal.gov -i mu2e --ssoapprove=yubikey</p>
