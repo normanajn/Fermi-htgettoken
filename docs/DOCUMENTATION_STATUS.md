@@ -40,9 +40,9 @@ tests/unit/                  pytest unit suite; tests/ also holds shell regressi
   Implies `--headless`. On failure prints the reasons, then waits for a
   manual login if a terminal is attached, otherwise exits immediately.
   Unit tests cover the helper with a stand-in package. Live: the failure
-  path (Kerberos refused at pingprod) verified 2026-10-19 against
-  htvaultprod.fnal.gov; the YubiKey approval through `fermi-sso-probe`
-  completed a real htgettoken poll the same day.
+  path (Kerberos refused at pingprod) and `--ssoapprove=yubikey` end to
+  end (tokens stored) both verified 2026-10-19 against
+  htvaultprod.fnal.gov.
 
 ## What was done
 
