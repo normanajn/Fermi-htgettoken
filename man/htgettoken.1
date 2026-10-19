@@ -331,6 +331,57 @@ Note that the first authentication for an issuer still requires a human
 to complete the OIDC login in a browser once; after that, non-interactive
 methods such as kerberos or ssh-agent can be used.
 .TP
+.B \-\-ssoapprove=method
+Approve this run's own OIDC device request automatically instead of
+waiting for a person on another device.  After the device URL is shown,
+.B htgettoken
+logs in to CILogon's Fermilab identity provider with the optional
+.B requests_fermi_sso
+Python package, using
+.I method
+.B yubikey
+(the PIV certificate on a YubiKey; prompts for the PIN unless
+.I \-\-ssopinfile
+is given) or
+.B password
+(account from
+.BR $FERMI_USER ,
+then
+.BR $USER ;
+password from
+.BR $FERMI_PASSWORD ).
+Implies
+.IR \-\-headless .
+Kerberos is not offered: vault accepts FNAL.GOV tickets, but the Fermilab
+SSO identity provider is in the separate FERMI.WIN.FNAL.GOV realm.
+Only CILogon device URLs are handled.  If the approval fails the reasons
+are printed; with a terminal attached the URL can still be completed by
+hand before
+.I \-\-polltimeout
+expires, without one
+.B htgettoken
+exits with an error immediately.  OIDC is only reached when the cached
+vault token and the kerberos and ssh\-agent methods all fail, so this
+option matters mostly when the refresh token in vault has expired.
+.TP
+.B \-\-ssocookiefile=path
+With
+.IR \-\-ssoapprove ,
+a cookie jar (written mode 600) that is loaded before the login and saved
+after it, so a still\-live identity provider session is reused.  Treat it
+like a password.
+.TP
+.B \-\-ssopinfile=path
+With
+.IR \-\-ssoapprove=yubikey ,
+a file (mode 600) holding the YubiKey PIV PIN, for runs with no terminal.
+.TP
+.B \-\-ssoidp=entityid
+With
+.IR \-\-ssoapprove ,
+the identity provider to select at CILogon.  The default is Fermilab,
+.BR https://idp.fnal.gov/idp/shibboleth .
+.TP
 .B \-\-polltimeout=seconds
 The maximum number of seconds to wait for OIDC authentication to be
 completed before giving up.  The default is 120, or 300 when
@@ -483,6 +534,15 @@ printing a URL and code to complete the login from a phone or laptop:
 .RS
 .nf
 htgettoken -a htvaultprod.fnal.gov -i dune --headless
+.fi
+.RE
+.PP
+To approve the OIDC device request automatically with a YubiKey, when vault
+no longer holds a usable refresh token:
+.PP
+.RS
+.nf
+htgettoken -a htvaultprod.fnal.gov -i mu2e --ssoapprove=yubikey
 .fi
 .RE
 .PP

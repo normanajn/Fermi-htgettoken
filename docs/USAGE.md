@@ -153,6 +153,49 @@ pip install "htgettoken[qr]"      # or: pip install qrcode
 120) to allow time to finish on the other device. Tune it with
 `--polltimeout=<seconds>`.
 
+### Approving the device request automatically (`--ssoapprove`)
+
+With the optional [`requests_fermi_sso`](https://github.com/normanajn/Fermilab-SSO-AccessLib)
+package (0.3.0 or later) installed, htgettoken can approve its own device
+request: after printing the URL it logs in to CILogon's Fermilab identity
+provider itself, and the poll completes a few seconds later.
+
+```
+htgettoken -a htvaultprod.fnal.gov -i mu2e --ssoapprove=yubikey
+```
+
+| method | credential | notes |
+|---|---|---|
+| `yubikey` | PIV certificate | prompts for the PIN, or `--ssopinfile=FILE` (mode 600) |
+| `password` | `$FERMI_USER`, `$FERMI_PASSWORD` | service accounts only; MFA-enrolled accounts cannot use it |
+
+Kerberos is deliberately not a method. Fermilab has two separate
+Kerberos realms: Vault accepts the usual **FNAL.GOV** ticket, but the SSO
+identity provider (pingprod) is in **FERMI.WIN.FNAL.GOV**, so the ticket
+that logs you in to Vault cannot approve the CILogon request.
+
+Other options: `--ssocookiefile=FILE` reuses a live identity provider
+session from a cookie jar, and `--ssoidp=ENTITYID` selects a different
+CILogon identity provider. `--ssoapprove` implies `--headless`, so the URL
+is still printed: if the approval fails, its reasons are shown, and with a
+terminal attached you can still finish by hand. With no terminal,
+htgettoken exits with an error immediately instead of waiting out
+`--polltimeout`.
+
+OIDC only runs when the cached vault token, Kerberos and ssh-agent all
+fail, so in normal use `--ssoapprove` only takes effect once the refresh
+token stored in Vault has expired. To exercise it on purpose without
+touching your normal token files:
+
+```
+htgettoken -a htvaultprod.fnal.gov -i mu2e --ssoapprove=yubikey \
+    --nokerberos --nossh --vaulttokeninfile /nonexistent \
+    --vaulttokenfile /tmp/vt_test -o /tmp/bt_test
+```
+
+Approving a device request is a login in your name. htgettoken only
+approves the request it started itself.
+
 ### No human at all (service accounts, cron, CI)
 
 A fully non-interactive run cannot use OIDC — the identity provider
