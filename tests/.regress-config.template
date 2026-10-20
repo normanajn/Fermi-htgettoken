@@ -8,3 +8,8 @@ ROBOTKEYTAB=
 ROBOTROLE=
 TESTSCOPES=
 TESTAUDIENCES=
+# To keep tokens out of the default /tmp paths (for example on a shared
+#  account), set all three to files of your own before running regress-check:
+#    export BEARER_TOKEN_FILE=$HOME/ht-test/bt
+#    export VAULT_TOKEN_FILE=$HOME/ht-test/vt
+#    export HTGETTOKENOPTS="--vaulttokenfile=$VAULT_TOKEN_FILE"
