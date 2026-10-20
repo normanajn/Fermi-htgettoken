@@ -45,12 +45,19 @@ jobs:
       - name: Get source code
         uses: actions/checkout@v3
 
+      # v3 installs the conda matching the runner, so on the arm64 macOS
+      # runners python is native arm64; v2 always installed x86_64, and
+      # cryptography >= 49 ships no x86_64 macOS wheels, so pip fell back
+      # to a source build that fails there.  conda-forge has no osx-arm64
+      # python 3.7, so that one job stays x86_64 (it resolves an older
+      # cryptography that still has universal2 wheels).
       - name: Configure conda
-        uses: conda-incubator/setup-miniconda@v2
+        uses: conda-incubator/setup-miniconda@v3
         with:
           activate-environment: test
           miniforge-variant: Miniforge3
           python-version: ${{ matrix.python-version }}
+          architecture: ${{ (matrix.os == 'macOS' && matrix.python-version == '3.7') && 'x64' || '' }}
           use-mamba: true
 
       # install krb5 for gssapi
