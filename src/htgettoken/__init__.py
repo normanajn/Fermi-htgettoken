@@ -967,6 +967,18 @@ def main(args=None):
                 if options.verbose:
                     log("Credkey from %s: %s" % (configfile, credkey))
 
+    if credkey is None and not options.nobearertoken and not options.registerssh:
+        # Without a credkey there is no vault secret path, so an existing
+        #  vault token, kerberos and ssh-agent cannot be used; only an oidc
+        #  login can learn it.  Say so instead of the bare failure at the end.
+        if options.nooidc:
+            fatal("cannot use a vault token, kerberos or ssh-agent because " +
+                  "the credkey is not known (no " + str(configfile) +
+                  "); authenticate once with oidc, or pass --credkey")
+        if options.verbose:
+            log("Credkey not known (no %s);" % configfile)
+            log("  skipping vault token, kerberos and ssh-agent, using oidc")
+
     if (credkey is not None or options.nobearertoken) and not options.registerssh:
         fullsecretpath = ""
         if credkey is None:

@@ -323,3 +323,49 @@ def test_sso_approve_password_needs_environment(monkeypatch, capfd):
 def test_sso_approve_does_not_offer_kerberos():
     # vault takes FNAL.GOV tickets; the SSO identity provider is FERMI.WIN
     assert "kerberos" not in htgettoken.ssoapprovemethods
+
+
+def test_missing_credkey_with_nooidc_explains_itself(monkeypatch, tmp_path, capfd):
+    # an empty config dir has no credkey, so kerberos, ssh-agent and an
+    #  existing vault token cannot be used; with oidc off say why
+    monkeypatch.delenv("HTGETTOKENOPTS", raising=False)
+    monkeypatch.setenv("BEARER_TOKEN_FILE", str(tmp_path / "bt"))
+
+    def no_network(*args, **kwargs):
+        raise AssertionError("no vault request expected")
+
+    monkeypatch.setattr(htgettoken.vaulthost, "request", no_network)
+
+    with pytest.raises(SystemExit) as exc:
+        htgettoken.main(["-a", "vault.example", "-i", "mu2e", "--nooidc",
+                         "-c", str(tmp_path / "config"),
+                         "--vaulttokenfile", str(tmp_path / "vt")])
+
+    assert exc.value.code == 1
+    err = capfd.readouterr().err
+    assert "credkey is not known" in err
+    assert "credkey-mu2e-default" in err
+    assert "--credkey" in err
+
+
+def test_saved_credkey_passes_the_credkey_check(monkeypatch, tmp_path, capfd):
+    monkeypatch.delenv("HTGETTOKENOPTS", raising=False)
+    monkeypatch.setenv("BEARER_TOKEN_FILE", str(tmp_path / "bt"))
+    config = tmp_path / "config"
+    config.mkdir()
+    (config / "credkey-mu2e-default").write_text("someone\n")
+
+    def stop(*args, **kwargs):
+        raise RuntimeError("reached vault")
+
+    monkeypatch.setattr(htgettoken.vaulthost, "request", stop)
+    # no vault token and no kerberos/ssh: the run ends at the final failure,
+    #  not at the credkey check
+    with pytest.raises(SystemExit):
+        htgettoken.main(["-a", "vault.example", "-i", "mu2e", "--nooidc",
+                         "--nokerberos", "--nossh", "-c", str(config),
+                         "--vaulttokenfile", str(tmp_path / "vt")])
+
+    err = capfd.readouterr().err
+    assert "credkey is not known" not in err
+    assert "Failure getting token" in err
