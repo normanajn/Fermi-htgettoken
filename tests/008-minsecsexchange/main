@@ -1,3 +1,7 @@
+if [ -z "$TESTSCOPES" ]; then
+    exit $SKIPCODE
+fi
+
 # assumes vault token is already present and assumes any access token
 # cached in vault is not close to its expiration
 set -e

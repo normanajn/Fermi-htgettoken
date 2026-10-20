@@ -27,8 +27,9 @@ tests/unit/                  pytest unit suite; tests/ also holds shell regressi
 
 - **Headless OIDC** (`--headless`): runs OIDC with no local browser —
   suppresses the web-open command, keeps OIDC enabled with no TTY, prints
-  the device URL and code to stderr (boxed, plus a QR code when the
-  optional `qrcode` module is installed), and raises the OIDC poll timeout
+  the device URL to stderr, plus a QR code when the optional `qrcode`
+  module is installed (the code is boxed separately only when Vault returns
+  a `user_code` field; htvaultprod does not), and raises the OIDC poll timeout
   to 300s. `--polltimeout=<seconds>` makes the timeout configurable.
   Optional dependency exposed as the `qr` extra (`pip install
   htgettoken[qr]`). Covered by unit tests and verified end-to-end against

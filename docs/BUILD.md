@@ -23,6 +23,7 @@ htgettoken/
 | Build / run | Python >= 3.9 (project targets 3.5+), `pip`, `build` |
 | Runtime deps | `gssapi`, `paramiko`, `urllib3` (installed automatically) |
 | System deps for `gssapi` | Kerberos dev headers + a C toolchain (see below) |
+| `--ssoapprove` (optional) | `requests_fermi_sso` 0.3.0 or later, which needs Python >= 3.8 |
 | Man pages | `groff` (for `make man`) |
 | PyPI upload | `twine` |
 | RPM build | `rpm-build`, `rpmdevtools`, and the Python build macros (`python3-devel`, `pyproject-rpm-macros`) |
@@ -33,6 +34,31 @@ System Kerberos / build headers:
 - Debian / Ubuntu: `apt install libkrb5-dev gcc python3-dev`
 - macOS: Kerberos ships with the OS; install `groff` via Homebrew for man
   pages. The `bootstrap.sh` script handles macOS setup.
+
+### Enterprise Linux 8 (Alma / Rocky / RHEL 8)
+
+The system `python3` on EL8 is 3.6, with no `gssapi` or `paramiko`
+packages and, unless `python3-devel` is installed, no headers to build
+`gssapi`. It is also too old for `requests_fermi_sso` (`--ssoapprove`),
+which needs Python 3.8 or later. Use Python 3.9 instead.
+
+With root, from AppStream:
+
+```
+dnf install python39 python39-devel krb5-devel gcc
+python3.9 -m venv venv && venv/bin/pip install .
+```
+
+Without root, a user-space Python works; this is how htgettoken was
+tested on AlmaLinux 8.10 (`krb5-devel` and `gcc` must already be
+installed, since `gssapi` is built from source):
+
+```
+curl -sSL https://github.com/astral-sh/uv/releases/download/0.12.21/uv-x86_64-unknown-linux-gnu.tar.gz \
+    | tar -xz --strip-components=1 -C ~/bin
+UV_PYTHON_INSTALL_DIR=~/pythons ~/bin/uv python install 3.9
+~/bin/uv venv --python 3.9 venv && ~/bin/uv pip install --python venv/bin/python ".[qr]"
+```
 
 ## 2. Build from source (developer setup)
 

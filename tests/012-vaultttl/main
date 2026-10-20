@@ -7,7 +7,9 @@ fi
 set -e
 htdestroytoken
 htgettoken --nooidc -a $VAULTSERVER -i $ISSUER --vaulttokenttl=1d
-VTPATH=/tmp/vt_u$(id -u)
+# honour VAULT_TOKEN_FILE as htdestroytoken does; HTGETTOKENOPTS must then
+#  pass the same file as --vaulttokenfile
+VTPATH="${VAULT_TOKEN_FILE:-/tmp/vt_u$(id -u)}"
 OLDVTOKEN="$(< $VTPATH)"
 htgettoken --nooidc -a $VAULTSERVER -i $ISSUER --vaulttokenttl=3d --vaulttokenminttl=2d
 VTOKEN="$(< $VTPATH)"

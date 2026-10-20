@@ -129,7 +129,7 @@ you can complete the login from any other device (phone, laptop):
 htgettoken -a htvaultprod.fnal.gov -i dune --headless
 ```
 
-Output:
+Output from htvaultprod.fnal.gov:
 
 ```
 Complete the authentication from any browser (for example on
@@ -137,10 +137,22 @@ your phone) by opening this URL:
 
     https://cilogon.org/device/?user_code=NK3-PKM-QG7
 
+Or scan this QR code:
+...
+Waiting up to 300 seconds for the authentication to be completed
+```
+
+The user code is part of the URL, so opening the URL is all that is
+needed. Only a Vault server that returns the code as a separate
+`user_code` field gets it repeated in a box:
+
+```
 +-----------------------------------------+
 |  When prompted, enter code:  NK3-PKM-QG7  |
 +-----------------------------------------+
 ```
+
+htvaultprod.fnal.gov does not, so the box does not appear there.
 
 If the optional `qrcode` module is installed, a scannable QR code of the
 URL is also printed:
@@ -156,7 +168,8 @@ pip install "htgettoken[qr]"      # or: pip install qrcode
 ### Approving the device request automatically (`--ssoapprove`)
 
 With the optional [`requests_fermi_sso`](https://github.com/normanajn/Fermilab-SSO-AccessLib)
-package (0.3.0 or later) installed, htgettoken can approve its own device
+package (0.3.0 or later, which needs Python 3.8 or later) installed,
+htgettoken can approve its own device
 request: after printing the URL it logs in to CILogon's Fermilab identity
 provider itself, and the poll completes a few seconds later.
 
