@@ -168,7 +168,8 @@ pip install "htgettoken[qr]"      # or: pip install qrcode
 ### Approving the device request automatically (`--ssoapprove`)
 
 With the optional [`requests_fermi_sso`](https://github.com/normanajn/Fermilab-SSO-AccessLib)
-package (0.3.0 or later) installed, htgettoken can approve its own device
+package (0.3.0 or later, which needs Python 3.8 or later) installed,
+htgettoken can approve its own device
 request: after printing the URL it logs in to CILogon's Fermilab identity
 provider itself, and the poll completes a few seconds later.
 

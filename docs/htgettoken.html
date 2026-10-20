@@ -1,5 +1,5 @@
 <!-- Creator     : groff version 1.24.1 -->
-<!-- CreationDate: Mon Oct 19 16:56:33 2026 -->
+<!-- CreationDate: Tue Oct 20 13:20:10 2026 -->
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
 "http://www.w3.org/TR/html4/loose.dtd">
 <html>
@@ -444,18 +444,19 @@ OIDC device request automatically instead of waiting for a
 person on another device. After the device URL is shown,
 <b>htgettoken</b> logs in to CILogon&rsquo;s Fermilab
 identity provider with the optional
-<b>requests_fermi_sso</b> Python package, using
-<i>method</i> <b>yubikey</b> (the PIV certificate on a
-YubiKey; prompts for the PIN unless <i>--ssopinfile</i> is
-given) or <b>password</b> (account from <b>$FERMI_USER</b>,
-then <b>$USER</b>; password from <b>$FERMI_PASSWORD</b>).
-Implies <i>--headless</i>. Kerberos is not offered: vault
-accepts FNAL.GOV tickets, but the Fermilab SSO identity
-provider is in the separate FERMI.WIN.FNAL.GOV realm. Only
-CILogon device URLs are handled. If the approval fails the
-reasons are printed; with a terminal attached the URL can
-still be completed by hand before <i>--polltimeout</i>
-expires, without one <b>htgettoken</b> exits with an error
+<b>requests_fermi_sso</b> Python package (version 0.3.0 or
+later, which needs Python 3.8 or later), using <i>method</i>
+<b>yubikey</b> (the PIV certificate on a YubiKey; prompts
+for the PIN unless <i>--ssopinfile</i> is given) or
+<b>password</b> (account from <b>$FERMI_USER</b>, then
+<b>$USER</b>; password from <b>$FERMI_PASSWORD</b>). Implies
+<i>--headless</i>. Kerberos is not offered: vault accepts
+FNAL.GOV tickets, but the Fermilab SSO identity provider is
+in the separate FERMI.WIN.FNAL.GOV realm. Only CILogon
+device URLs are handled. If the approval fails the reasons
+are printed; with a terminal attached the URL can still be
+completed by hand before <i>--polltimeout</i> expires,
+without one <b>htgettoken</b> exits with an error
 immediately. OIDC is only reached when the cached vault
 token and the kerberos and ssh-agent methods all fail, so
 this option matters mostly when the refresh token in vault
