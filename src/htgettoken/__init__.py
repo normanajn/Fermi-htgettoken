@@ -1,9 +1,10 @@
 # htgettoken gets OIDC bearer tokens by interacting with Hashicorp vault
 #
 # Nonstandard python libraries required:
-#  gssapi
 #  paramiko
 #  urllib3
+# Optional, only for kerberos authentication (the 'kerberos' extra):
+#  gssapi
 # Optional, only for --ssoapprove:
 #  requests_fermi_sso (https://github.com/normanajn/Fermilab-SSO-AccessLib)
 #
@@ -35,7 +36,11 @@ import signal
 import time
 import logging
 import secrets
-import gssapi
+try:
+    import gssapi
+except ImportError:
+    # optional: without it kerberos authentication is skipped
+    gssapi = None
 import paramiko
 from optparse import OptionParser
 import urllib3
@@ -1032,7 +1037,11 @@ def main(args=None):
 
                     bearertoken = getBearerToken(vaulttoken, fullsecretpath, None)
             
-        if bearertoken is None and not options.nokerberos:
+        if bearertoken is None and not options.nokerberos and gssapi is None:
+            if options.verbose:
+                log("Skipping kerberos authentication: the python gssapi " +
+                    "module is not installed")
+        elif bearertoken is None and not options.nokerberos:
             # Try kerberos authentication with vault
             service = "host@" + vaulthostname
             if options.verbose:

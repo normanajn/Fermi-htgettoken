@@ -158,7 +158,7 @@ If the optional `qrcode` module is installed, a scannable QR code of the
 URL is also printed:
 
 ```
-pip install "htgettoken[qr]"      # or: pip install qrcode
+pip install "Fermi-Data-Platform-htgettoken[qr]"   # or: pip install qrcode
 ```
 
 `--headless` raises the OIDC poll timeout to 300 seconds (from the default

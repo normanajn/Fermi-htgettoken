@@ -42,9 +42,23 @@ After enabling the OSG repositories, do this as root to install it:
 yum install htgettoken
 ```
 
-Alternatively, it can be installed from
-[pypi](https://pypi.org/project/htgettoken/)
-with `pip install htgettoken`.
+Alternatively, this fork can be installed from PyPI, where it is
+published as
+[Fermi-Data-Platform-htgettoken](https://pypi.org/project/Fermi-Data-Platform-htgettoken/)
+(the commands it installs are still called `htgettoken` etc.):
+```
+pip install "Fermi-Data-Platform-htgettoken[all]"
+```
+The `all` extra adds `gssapi` for Kerberos authentication (built from
+source on Linux, so it needs `gcc` and the Kerberos headers) and
+`qrcode` for `--headless`. Without extras, Kerberos authentication is
+skipped. The upstream project's PyPI package is
+[htgettoken](https://pypi.org/project/htgettoken/); do not install both
+into the same environment.
+
+See [docs/INSTALL.md](docs/INSTALL.md) for per-platform installation
+instructions (Linux, macOS, Windows via WSL2), prerequisites, pipx, and
+troubleshooting.
 
 For a checkout-based install on macOS or Linux, use the bootstrap script.
 It creates a repository-local virtual environment and installs this checkout

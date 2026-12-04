@@ -1,5 +1,6 @@
 htgettoken-*.tar.gz
-htgettoken.egg-info/
+*.egg-info/
+build/
 dist/
 man/man1/
 __pycache__/
