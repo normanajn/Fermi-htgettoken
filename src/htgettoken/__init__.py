@@ -1,9 +1,10 @@
 # htgettoken gets OIDC bearer tokens by interacting with Hashicorp vault
 #
 # Nonstandard python libraries required:
-#  gssapi
 #  paramiko
 #  urllib3
+# Optional, only for kerberos authentication (the 'kerberos' extra):
+#  gssapi
 # Optional, only for --ssoapprove:
 #  requests_fermi_sso (https://github.com/normanajn/Fermilab-SSO-AccessLib)
 #
@@ -35,7 +36,13 @@ import signal
 import time
 import logging
 import secrets
-import gssapi
+try:
+    import gssapi
+except (ImportError, OSError):
+    # optional: without it kerberos authentication is skipped.  OSError:
+    #  on Windows gssapi is importable but raises when MIT Kerberos for
+    #  Windows is not installed.
+    gssapi = None
 import paramiko
 from optparse import OptionParser
 import urllib3
@@ -366,7 +373,8 @@ def ssoApproveDevice(auth_url, usercode, method, cookiefile=None,
     hop = None
     try:
         if method == "yubikey":
-            from fermi_sso_yubikey import YubiKeyCertHop
+            # optional, ships with requests_fermi_sso
+            from fermi_sso_yubikey import YubiKeyCertHop  # pylint: disable=import-error
             hop = YubiKeyCertHop(
                 pin_source=os.path.expanduser(pinfile) if pinfile else None)
             kwargs["cert_hop"] = hop
@@ -1032,7 +1040,11 @@ def main(args=None):
 
                     bearertoken = getBearerToken(vaulttoken, fullsecretpath, None)
             
-        if bearertoken is None and not options.nokerberos:
+        if bearertoken is None and not options.nokerberos and gssapi is None:
+            if options.verbose:
+                log("Skipping kerberos authentication: the python gssapi " +
+                    "module is not installed")
+        elif bearertoken is None and not options.nokerberos:
             # Try kerberos authentication with vault
             service = "host@" + vaulthostname
             if options.verbose:

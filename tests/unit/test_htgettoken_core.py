@@ -369,3 +369,56 @@ def test_saved_credkey_passes_the_credkey_check(monkeypatch, tmp_path, capfd):
     err = capfd.readouterr().err
     assert "credkey is not known" not in err
     assert "Failure getting token" in err
+
+
+# -- packaging --
+
+import configparser
+import importlib
+import os
+import re
+
+_REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+
+def test_version_matches_setup_cfg_and_spec():
+    # the version is kept by hand in three places; a release must
+    #  bump all of them together (see RELEASE_PROCEDURE)
+    cfg = configparser.ConfigParser()
+    cfg.read(os.path.join(_REPO, "setup.cfg"))
+    assert cfg["metadata"]["version"] == htgettoken.version
+
+    with open(os.path.join(_REPO, "htgettoken.spec")) as f:
+        spec = re.search(r"^Version:\s*(\S+)", f.read(), re.M).group(1)
+    assert spec == htgettoken.version
+
+
+def test_imports_without_gssapi(monkeypatch):
+    # gssapi is the optional 'kerberos' extra; the module must still load
+    monkeypatch.setitem(sys.modules, "gssapi", None)
+    try:
+        mod = importlib.reload(htgettoken)
+        assert mod.gssapi is None
+    finally:
+        monkeypatch.undo()
+        importlib.reload(htgettoken)
+
+
+class _RaisingGssapiFinder:
+    # mimics gssapi on Windows without MIT Kerberos for Windows, whose
+    #  import raises OSError rather than ImportError
+    def find_spec(self, name, path=None, target=None):
+        if name == "gssapi":
+            raise OSError("Could not find KfW installation")
+        return None
+
+
+def test_imports_when_gssapi_raises_oserror(monkeypatch):
+    monkeypatch.delitem(sys.modules, "gssapi", raising=False)
+    monkeypatch.setattr(sys, "meta_path", [_RaisingGssapiFinder()] + sys.meta_path)
+    try:
+        mod = importlib.reload(htgettoken)
+        assert mod.gssapi is None
+    finally:
+        monkeypatch.undo()
+        importlib.reload(htgettoken)

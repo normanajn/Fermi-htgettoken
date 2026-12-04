@@ -1,0 +1,102 @@
+name: Publish to PyPI
+
+# Publishes the Fermi-Data-Platform-htgettoken distribution.
+#
+#   push a tag vX.Y or vX.Y.Z   -> build, check, TestPyPI, then PyPI
+#   manual run (workflow_dispatch) -> build, check, TestPyPI only
+#
+# Uses PyPI Trusted Publishing (OIDC): no API token is stored in the
+# repository.  One-time setup on pypi.org and test.pypi.org, under
+# "Publishing" for the project (or "pending publisher" before the first
+# upload):
+#   owner: normanajn   repository: Fermi-htgettoken
+#   workflow: pypi.yml environment: pypi  (testpypi on test.pypi.org)
+# and create GitHub environments "pypi" and "testpypi" in the repository
+# settings (add a required reviewer on "pypi" to gate real releases).
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build and check distributions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install build tools
+        run: python -m pip install --upgrade build twine
+
+      # tags are vX.Y[.Z], optionally with an rpm release suffix -N that
+      #  does not change the Python version (e.g. v2.6-2)
+      - name: Check tag matches version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          tag="${tag%%-*}"
+          ver=$(sed -n 's/^version = //p' setup.cfg)
+          echo "tag=$tag setup.cfg=$ver"
+          test "$tag" = "$ver"
+
+      - name: Build sdist and wheel
+        run: python -m build
+
+      - name: Check metadata
+        run: python -m twine check --strict dist/*
+
+      - name: Smoke-test the wheel
+        run: |
+          python -m venv /tmp/smoke
+          /tmp/smoke/bin/pip install dist/*.whl
+          /tmp/smoke/bin/htgettoken --version
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  testpypi:
+    name: Publish to TestPyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/Fermi-Data-Platform-htgettoken
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          # re-running a manual TestPyPI upload of the same version
+          #  should not fail the workflow
+          skip-existing: true
+
+  pypi:
+    name: Publish to PyPI
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: testpypi
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/Fermi-Data-Platform-htgettoken
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

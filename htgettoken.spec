@@ -23,9 +23,11 @@ BuildRequires: python3dist(wheel)
 # -- Package: htgettoken
 
 # /usr/bin/htgettoken:
-# For RHEL>=9 all requirements automatically provided by Python metadata
-%if 0%{?rhel} && 0%{?rhel} < 9
+# For RHEL>=9 the hard requirements are automatically provided by Python
+#  metadata.  gssapi is only an extra ('kerberos') there, so it is listed
+#  explicitly: the rpm always supports kerberos authentication.
 Requires: python3dist(gssapi)
+%if 0%{?rhel} && 0%{?rhel} < 9
 Requires: python3dist(paramiko)
 Requires: python3dist(urllib3)
 %endif
@@ -53,7 +55,9 @@ htgettoken gets OIDC bearer tokens by interacting with Hashicorp vault
 
 %install
 # install the Python project
-%py3_install_wheel %{name}-%{version}-*.whl
+# the Python distribution is named Fermi-Data-Platform-htgettoken; the
+#  wheel file name case depends on the setuptools version, so match both
+%py3_install_wheel [Ff]ermi_[Dd]ata_[Pp]latform_htgettoken-%{version}-*.whl
 # add -I to the shebang on the main program to ignore PYTHONPATH
 %define py3_shebang_flags I
 %py3_shebang_fix %{buildroot}%{_bindir}/%{name}

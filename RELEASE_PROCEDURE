@@ -1,4 +1,5 @@
 1. Update the version in src/htgettoken/__init__.py and setup.cfg.
+    (tests/unit checks that these and htgettoken.spec agree.)
 2. Update the version in htgettoken.spec and add a changelog entry.
 3. Run 'make' to update html version of man page if the man page source
     has changed.
@@ -11,4 +12,9 @@
     # If the release Z in htgettoken.spec is not 1, instead use tag vX.Y-Z
     git push --tags
     git push upstream --tags
+   Pushing the tag to origin (normanajn/Fermi-htgettoken) runs
+    .github/workflows/pypi.yml, which uploads
+    Fermi-Data-Platform-htgettoken to TestPyPI and then, after approval
+    of the 'pypi' environment, to PyPI.  Note that a PyPI version can
+    never be uploaded twice, so do not tag an existing version.
 6. Draft a release message in github based on the changelog.

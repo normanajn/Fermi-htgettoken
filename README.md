@@ -6,12 +6,12 @@ refresh tokens using the
 [htvault-config package](https://github.com/fermitools/htvault-config).
 
 > This is an independent working copy maintained at
-> [normanajn/htgettoken](https://github.com/normanajn/htgettoken),
+> [normanajn/Fermi-htgettoken](https://github.com/normanajn/Fermi-htgettoken),
 > derived from the upstream project
 > [fermitools/htgettoken](https://github.com/fermitools/htgettoken).
 
 For details on its usage please see the
-[man page](https://htmlpreview.github.io/?https://github.com/normanajn/htgettoken/blob/master/docs/htgettoken.html).
+[man page](https://htmlpreview.github.io/?https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/htgettoken.html).
 
 For a task-oriented guide with worked examples (getting, inspecting,
 renewing and removing tokens, choosing an authentication method, and
@@ -42,9 +42,23 @@ After enabling the OSG repositories, do this as root to install it:
 yum install htgettoken
 ```
 
-Alternatively, it can be installed from
-[pypi](https://pypi.org/project/htgettoken/)
-with `pip install htgettoken`.
+Alternatively, this fork can be installed from PyPI, where it is
+published as
+[Fermi-Data-Platform-htgettoken](https://pypi.org/project/Fermi-Data-Platform-htgettoken/)
+(the commands it installs are still called `htgettoken` etc.):
+```
+pip install "Fermi-Data-Platform-htgettoken[all]"
+```
+The `all` extra adds `gssapi` for Kerberos authentication (built from
+source on Linux, so it needs `gcc` and the Kerberos headers) and
+`qrcode` for `--headless`. Without extras, Kerberos authentication is
+skipped. The upstream project's PyPI package is
+[htgettoken](https://pypi.org/project/htgettoken/); do not install both
+into the same environment.
+
+See [docs/INSTALL.md](docs/INSTALL.md) for per-platform installation
+instructions (Linux, macOS, Windows via WSL2), prerequisites, pipx, and
+troubleshooting.
 
 For a checkout-based install on macOS or Linux, use the bootstrap script.
 It creates a repository-local virtual environment and installs this checkout
@@ -92,12 +106,12 @@ integration.
 A few additional helpful commands are bundled with htgettoken.
 Click on each one below to see their man pages.
 
-- [htdecodetoken/httokendecode](https://htmlpreview.github.io/?https://github.com/normanajn/htgettoken/blob/master/docs/htdecodetoken.html) --
+- [htdecodetoken/httokendecode](https://htmlpreview.github.io/?https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/htdecodetoken.html) --
   decodes JSON Web Tokens that it finds either according to a given
   filename or based on the
   [WLCG Bearer Token Discovery](https://zenodo.org/record/3937438#.YUDw7aBOlTY)
   standard if no filename is given.
-- [htdestroytoken](https://htmlpreview.github.io/?https://github.com/normanajn/htgettoken/blob/master/docs/htdestroytoken.html) --
+- [htdestroytoken](https://htmlpreview.github.io/?https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/htdestroytoken.html) --
   removes bearer and vault tokens
-- [httokensh](https://htmlpreview.github.io/?https://github.com/normanajn/htgettoken/blob/master/docs/httokensh.html) --
+- [httokensh](https://htmlpreview.github.io/?https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/httokensh.html) --
   keeps the bearer token renewed as long as a command it starts runs

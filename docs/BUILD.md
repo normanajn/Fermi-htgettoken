@@ -21,7 +21,7 @@ htgettoken/
 | Purpose | Needs |
 |---|---|
 | Build / run | Python >= 3.9 (project targets 3.5+), `pip`, `build` |
-| Runtime deps | `gssapi`, `paramiko`, `urllib3` (installed automatically) |
+| Runtime deps | `paramiko`, `urllib3` (installed automatically); `gssapi` via the `kerberos`/`all` extra |
 | System deps for `gssapi` | Kerberos dev headers + a C toolchain (see below) |
 | `--ssoapprove` (optional) | `requests_fermi_sso` 0.3.0 or later, which needs Python >= 3.8 |
 | Man pages | `groff` (for `make man`) |
@@ -77,7 +77,7 @@ Equivalent manual steps:
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip setuptools wheel build
-python -m pip install -e ".[test]"
+python -m pip install -e ".[test,all]"
 ```
 
 Editable install works with the `src/` layout: `import htgettoken`
@@ -124,16 +124,47 @@ Validate metadata before uploading:
 python -m twine check dist/*
 ```
 
-Expected artifacts:
+The PyPI distribution name is `Fermi-Data-Platform-htgettoken`
+(set in `setup.cfg`), so the expected artifacts are:
 
-- `dist/htgettoken-<version>-py3-none-any.whl`
-- `dist/htgettoken-<version>.tar.gz`
+- `dist/fermi_data_platform_htgettoken-<version>-py3-none-any.whl`
+- `dist/fermi_data_platform_htgettoken-<version>.tar.gz`
+
+Package metadata stays in `setup.cfg` and not in a PEP 621
+`[project]` table in `pyproject.toml`, on purpose: the RPM build uses
+the distribution's own setuptools without build isolation (setuptools
+53 on EL9, 39 on EL8), and `[project]` needs setuptools 61 or later.
 
 The wheel contains the `htgettoken` package, the three shell programs as
 wheel data scripts, and the `htgettoken` console-script entry point. The
 sdist additionally carries `man/`, `docs/`, the spec, and bootstrap.
 
-### Upload
+### Upload (automated)
+
+`.github/workflows/pypi.yml` publishes with PyPI Trusted Publishing
+(OIDC, no stored API token):
+
+| Trigger | Result |
+|---|---|
+| push a tag `vX.Y` / `vX.Y.Z` (optionally `-N` rpm release suffix) | check tag == `setup.cfg` version, build, `twine check --strict`, smoke-test the wheel, upload to TestPyPI, then to PyPI |
+| *Run workflow* (workflow_dispatch) | same, TestPyPI only |
+
+One-time setup:
+
+1. On https://test.pypi.org and https://pypi.org, under *Your account >
+   Publishing*, add a **pending publisher**: PyPI project name
+   `Fermi-Data-Platform-htgettoken`, owner `normanajn`, repository
+   `htgettoken`, workflow `pypi.yml`, environment `testpypi` (on
+   TestPyPI) or `pypi` (on PyPI). The first successful upload creates
+   the project.
+2. In the GitHub repository settings, create environments `testpypi`
+   and `pypi`. Add yourself as a required reviewer on `pypi` so a tag
+   cannot publish without an approval click.
+
+A pushed tag cannot be re-released under the same version: PyPI refuses
+re-uploads of an existing version even after deletion.
+
+### Upload (manual)
 
 Test first against TestPyPI, then release to PyPI:
 
@@ -204,7 +235,8 @@ See `RELEASE_PROCEDURE` for the authoritative steps. In summary:
 3. `make man` if any man-page source changed.
 4. Commit, open a PR, merge.
 5. Tag `vX.Y` (or `vX.Y-Z` if the spec release is not 1) and push tags.
-6. Build and upload PyPI artifacts (section 5); draft a GitHub release.
+6. Pushing the tag publishes to TestPyPI and PyPI (section 5); approve
+   the `pypi` environment deployment, then draft a GitHub release.
 
 ## 8. Clean up
 

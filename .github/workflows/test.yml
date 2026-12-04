@@ -65,13 +65,13 @@ jobs:
         run: mamba install krb5
 
       - name: Install htgettoken
-        run: python -m pip install .
+        run: python -m pip install ".[all]"
 
       - name: Package list
         run: python -m pip list installed
 
       - name: Show htgettoken info
-        run: python -m pip show htgettoken
+        run: python -m pip show Fermi-Data-Platform-htgettoken
 
       - name: Test htgettoken
         run: htgettoken --help
