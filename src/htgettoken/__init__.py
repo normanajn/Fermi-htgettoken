@@ -38,8 +38,10 @@ import logging
 import secrets
 try:
     import gssapi
-except ImportError:
-    # optional: without it kerberos authentication is skipped
+except (ImportError, OSError):
+    # optional: without it kerberos authentication is skipped.  OSError:
+    #  on Windows gssapi is importable but raises when MIT Kerberos for
+    #  Windows is not installed.
     gssapi = None
 import paramiko
 from optparse import OptionParser

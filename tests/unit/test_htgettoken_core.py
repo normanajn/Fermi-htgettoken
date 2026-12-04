@@ -402,3 +402,23 @@ def test_imports_without_gssapi(monkeypatch):
     finally:
         monkeypatch.undo()
         importlib.reload(htgettoken)
+
+
+class _RaisingGssapiFinder:
+    # mimics gssapi on Windows without MIT Kerberos for Windows, whose
+    #  import raises OSError rather than ImportError
+    def find_spec(self, name, path=None, target=None):
+        if name == "gssapi":
+            raise OSError("Could not find KfW installation")
+        return None
+
+
+def test_imports_when_gssapi_raises_oserror(monkeypatch):
+    monkeypatch.delitem(sys.modules, "gssapi", raising=False)
+    monkeypatch.setattr(sys, "meta_path", [_RaisingGssapiFinder()] + sys.meta_path)
+    try:
+        mod = importlib.reload(htgettoken)
+        assert mod.gssapi is None
+    finally:
+        monkeypatch.undo()
+        importlib.reload(htgettoken)
