@@ -6,12 +6,12 @@ refresh tokens using the
 [htvault-config package](https://github.com/fermitools/htvault-config).
 
 > This is an independent working copy maintained at
-> [normanajn/htgettoken](https://github.com/normanajn/htgettoken),
+> [normanajn/Fermi-htgettoken](https://github.com/normanajn/Fermi-htgettoken),
 > derived from the upstream project
 > [fermitools/htgettoken](https://github.com/fermitools/htgettoken).
 
 For details on its usage please see the
-[man page](https://htmlpreview.github.io/?https://github.com/normanajn/htgettoken/blob/master/docs/htgettoken.html).
+[man page](https://htmlpreview.github.io/?https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/htgettoken.html).
 
 For a task-oriented guide with worked examples (getting, inspecting,
 renewing and removing tokens, choosing an authentication method, and
@@ -106,12 +106,12 @@ integration.
 A few additional helpful commands are bundled with htgettoken.
 Click on each one below to see their man pages.
 
-- [htdecodetoken/httokendecode](https://htmlpreview.github.io/?https://github.com/normanajn/htgettoken/blob/master/docs/htdecodetoken.html) --
+- [htdecodetoken/httokendecode](https://htmlpreview.github.io/?https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/htdecodetoken.html) --
   decodes JSON Web Tokens that it finds either according to a given
   filename or based on the
   [WLCG Bearer Token Discovery](https://zenodo.org/record/3937438#.YUDw7aBOlTY)
   standard if no filename is given.
-- [htdestroytoken](https://htmlpreview.github.io/?https://github.com/normanajn/htgettoken/blob/master/docs/htdestroytoken.html) --
+- [htdestroytoken](https://htmlpreview.github.io/?https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/htdestroytoken.html) --
   removes bearer and vault tokens
-- [httokensh](https://htmlpreview.github.io/?https://github.com/normanajn/htgettoken/blob/master/docs/httokensh.html) --
+- [httokensh](https://htmlpreview.github.io/?https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/httokensh.html) --
   keeps the bearer token renewed as long as a command it starts runs

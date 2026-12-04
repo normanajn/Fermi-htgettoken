@@ -12,7 +12,7 @@
     # If the release Z in htgettoken.spec is not 1, instead use tag vX.Y-Z
     git push --tags
     git push upstream --tags
-   Pushing the tag to origin (normanajn/htgettoken) runs
+   Pushing the tag to origin (normanajn/Fermi-htgettoken) runs
     .github/workflows/pypi.yml, which uploads
     Fermi-Data-Platform-htgettoken to TestPyPI and then, after approval
     of the 'pypi' environment, to PyPI.  Note that a PyPI version can

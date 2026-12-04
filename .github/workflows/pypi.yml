@@ -9,7 +9,7 @@ name: Publish to PyPI
 # repository.  One-time setup on pypi.org and test.pypi.org, under
 # "Publishing" for the project (or "pending publisher" before the first
 # upload):
-#   owner: normanajn   repository: htgettoken
+#   owner: normanajn   repository: Fermi-htgettoken
 #   workflow: pypi.yml environment: pypi  (testpypi on test.pypi.org)
 # and create GitHub environments "pypi" and "testpypi" in the repository
 # settings (add a required reviewer on "pypi" to gate real releases).

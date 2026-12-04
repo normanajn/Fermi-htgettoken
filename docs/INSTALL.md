@@ -161,7 +161,7 @@ Without Kerberos (no compiler or headers needed):
 To install an unreleased version straight from the repository:
 
 ```
-pip install "Fermi-Data-Platform-htgettoken[all] @ git+https://github.com/normanajn/htgettoken.git@master"
+pip install "Fermi-Data-Platform-htgettoken[all] @ git+https://github.com/normanajn/Fermi-htgettoken.git@master"
 ```
 
 or from a checkout: `pip install ".[all]"`.
@@ -214,7 +214,7 @@ pip install --no-deps Fermi-Data-Platform-htgettoken
 ### 4e. From a checkout with the bootstrap script (developers)
 
 ```
-git clone https://github.com/normanajn/htgettoken.git
+git clone https://github.com/normanajn/Fermi-htgettoken.git
 cd htgettoken
 ./bootstrap.sh            # creates .venv, offers to install system packages
 source .venv/bin/activate
