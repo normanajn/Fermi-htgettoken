@@ -371,7 +371,8 @@ def ssoApproveDevice(auth_url, usercode, method, cookiefile=None,
     hop = None
     try:
         if method == "yubikey":
-            from fermi_sso_yubikey import YubiKeyCertHop
+            # optional, ships with requests_fermi_sso
+            from fermi_sso_yubikey import YubiKeyCertHop  # pylint: disable=import-error
             hop = YubiKeyCertHop(
                 pin_source=os.path.expanduser(pinfile) if pinfile else None)
             kwargs["cert_hop"] = hop

@@ -37,8 +37,14 @@ jobs:
       - name: Install build requirements
         run: python -m pip install build
 
+      # the PEP 517 sdist/wheel (fermi_data_platform_htgettoken-*) are
+      #  built to check the Python packaging; the rpm needs the
+      #  htgettoken-<version>.tar.gz source tarball from 'make sources'
       - name: Create distributions
-        run: python -m build . --sdist --wheel --outdir .
+        run: python -m build . --sdist --wheel --outdir dist
+
+      - name: Create rpm source tarball
+        run: make sources
 
       - uses: actions/upload-artifact@v4
         with:
@@ -49,7 +55,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: wheel
-          path: htgettoken*.whl
+          path: dist/*.whl
           if-no-files-found: error
 
   # -- RPM builds --
