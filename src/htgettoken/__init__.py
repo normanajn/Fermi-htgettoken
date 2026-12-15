@@ -18,7 +18,7 @@
 from __future__ import print_function
 
 prog = "htgettoken"
-version = "2.6"
+version = "2.7"
 
 import os
 import sys
@@ -44,7 +44,7 @@ except (ImportError, OSError):
     #  Windows is not installed.
     gssapi = None
 import paramiko
-from optparse import OptionParser
+from optparse import OptionParser, SUPPRESS_HELP
 import urllib3
 import http.client
 
@@ -222,18 +222,20 @@ class vaulthost:
             self.pool = None
 
     def getips(self):
-        info = socket.getaddrinfo(self.host, 0, 0, 0, socket.IPPROTO_TCP)
-
         self.ips = []
-        # Use only IPv4 addresses if there are any
-        for tuple in info:
-            if tuple[0] == socket.AF_INET:
-                self.ips.append(tuple[4][0])
-        if len(self.ips) == 0:
-            # Otherwise use the IPv6 addresses
+        if options.custom_ips is not None:
+            self.ips = [ip.strip() for ip in options.custom_ips.split(',') if ip.strip()]
+        else:
+            info = socket.getaddrinfo(self.host, 0, 0, 0, socket.IPPROTO_TCP)
+            # Use only IPv4 addresses if there are any
             for tuple in info:
-                if tuple[0] == socket.AF_INET6:
+                if tuple[0] == socket.AF_INET:
                     self.ips.append(tuple[4][0])
+            if len(self.ips) == 0:
+                # Otherwise use the IPv6 addresses
+                for tuple in info:
+                    if tuple[0] == socket.AF_INET6:
+                        self.ips.append(tuple[4][0])
         if len(self.ips) == 0:
             raise RuntimeError('no ip address found for', self.host)
 
@@ -259,12 +261,10 @@ class vaulthost:
                     method = 'POST'
                 resp = self.pool.request(method, path, headers=headers, fields=params, body=data, retries=0)
             except urllib3.exceptions.MaxRetryError as e:
-                if type(e.reason) != urllib3.exceptions.ConnectTimeoutError:
-                    raise e
                 if len(self.ips) == 1:
                     raise e
                 if options.verbose:
-                    log('Connection timeout on %s ip %s, trying %s' % (self.host, self.ips[0], self.ips[1]))
+                    log('Error on %s ip %s, trying %s; reason was %s' % (self.host, self.ips[0], self.ips[1], str(e.reason)))
                 del self.ips[0]
                 self.newpool()
             else:
@@ -780,6 +780,9 @@ def main(args=None):
                       type="int", metavar="seconds",
                       help="maximum seconds to wait for oidc authentication to "
                       "be completed [default: 120, or 300 with --headless]")
+    parser.add_option("--custom-ips",
+                      metavar="ip1,ip2,...",
+                      help=SUPPRESS_HELP)
 
     # Change the default handler for SIGINT from raising a KeyboardInterrupt
     #  (which is ignored by urllib) to SIG_DFL (which exits)
@@ -787,7 +790,8 @@ def main(args=None):
 
     # add default value (if any) to the help messages that are strings
     for option in parser.option_list:
-        if (option.default != ("NO", "DEFAULT")) and (option.action == "store"):
+        if (option.default != ("NO", "DEFAULT")) and (option.action == "store") \
+                and option.help != SUPPRESS_HELP:
             option.help += " [default: %default]"
 
     # look for default options in the environment

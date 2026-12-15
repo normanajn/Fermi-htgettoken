@@ -74,6 +74,8 @@ jobs:
             version: 8
           - distro: rockylinux
             version: 9
+          - distro: rockylinux
+            version: 10
     runs-on: ubuntu-latest
     container: ${{ matrix.distro }}:${{ matrix.version }}
     env:
@@ -114,6 +116,8 @@ jobs:
             version: 8
           - distro: rockylinux
             version: 9
+          - distro: rockylinux
+            version: 10
     runs-on: ubuntu-latest
     container: ${{ matrix.distro }}:${{ matrix.version }}
     steps:
