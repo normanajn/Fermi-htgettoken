@@ -11,7 +11,7 @@ Scientific Linux platforms.
 
 This is an independent fork of the original (see: [fermitools/htgettoken](https://github.com/fermitools/htgettoken)),
 which adds a number of fixes which allow the tokens to be 
-retrieved on the Mac OSX platform, Windows 10/11, Linux, and even
+retrieved on the Mac OSX platform, Windows 10/11 (through WSL2), Linux, and even
 Raspberry pi's.  This version also adds support for a number of 
 "headless" modes of operation which are needed when running in 
 specific batch operations modes.  There is also additional support
