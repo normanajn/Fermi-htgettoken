@@ -346,6 +346,36 @@ def test_missing_credkey_with_nooidc_explains_itself(monkeypatch, tmp_path, capf
     assert "credkey is not known" in err
     assert "credkey-mu2e-default" in err
     assert "--credkey" in err
+    # oidc was turned off explicitly, not for lack of a terminal
+    assert "no terminal" not in err
+
+
+def test_missing_credkey_without_terminal_blames_the_terminal(
+        monkeypatch, tmp_path, capfd):
+    # with no terminal on stdin, stdout or stderr, oidc is turned off
+    #  automatically; the credkey error must say so rather than leave the
+    #  user wondering why oidc was not tried
+    monkeypatch.delenv("HTGETTOKENOPTS", raising=False)
+    monkeypatch.setenv("BEARER_TOKEN_FILE", str(tmp_path / "bt"))
+    for stream in ("stdin", "stdout", "stderr"):
+        monkeypatch.setattr(getattr(sys, stream), "isatty", lambda: False,
+                            raising=False)
+
+    def no_network(*args, **kwargs):
+        raise AssertionError("no vault request expected")
+
+    monkeypatch.setattr(htgettoken.vaulthost, "request", no_network)
+
+    with pytest.raises(SystemExit) as exc:
+        htgettoken.main(["-a", "vault.example", "-i", "mu2e",
+                         "-c", str(tmp_path / "config"),
+                         "--vaulttokenfile", str(tmp_path / "vt")])
+
+    assert exc.value.code == 1
+    err = capfd.readouterr().err
+    assert "credkey is not known" in err
+    assert "no terminal is attached" in err
+    assert "--headless" in err
 
 
 def test_saved_credkey_passes_the_credkey_check(monkeypatch, tmp_path, capfd):

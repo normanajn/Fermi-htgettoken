@@ -888,11 +888,13 @@ def main(args=None):
     # In headless mode oidc is driven from another device, so keep it
     #  enabled even with no terminal; otherwise disable it in the
     #  background where no one could complete a browser flow.
+    oidcnoterminal = False
     if not options.nooidc and not options.headless and not sys.stdout.isatty() \
                 and not sys.stderr.isatty() and not sys.stdin.isatty():
         if options.verbose:
             log("Disabling oidc because running in the background")
         options.nooidc = True
+        oidcnoterminal = True
 
     # Resolve the oidc poll timeout default: longer when headless because a
     #  human has to complete the flow on a separate device.
@@ -980,9 +982,16 @@ def main(args=None):
         #  vault token, kerberos and ssh-agent cannot be used; only an oidc
         #  login can learn it.  Say so instead of the bare failure at the end.
         if options.nooidc:
+            if oidcnoterminal:
+                howtofix = ("oidc was disabled because no terminal is " +
+                            "attached; run htgettoken once from a terminal " +
+                            "to authenticate with oidc, use --headless, " +
+                            "or pass --credkey")
+            else:
+                howtofix = "authenticate once with oidc, or pass --credkey"
             fatal("cannot use a vault token, kerberos or ssh-agent because " +
                   "the credkey is not known (no " + str(configfile) +
-                  "); authenticate once with oidc, or pass --credkey")
+                  "); " + howtofix)
         if options.verbose:
             log("Credkey not known (no %s);" % configfile)
             log("  skipping vault token, kerberos and ssh-agent, using oidc")
