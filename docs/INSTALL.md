@@ -12,7 +12,7 @@ installs are still `htgettoken`, `htdecodetoken`, `htdestroytoken` and
 `httokensh`, and the Python module is still `htgettoken`.
 
 ```
-pip install "Fermi-Data-Platform-htgettoken[all]"
+pip install Fermi-Data-Platform-htgettoken
 ```
 
 > Do not install it into the same environment as the upstream PyPI
@@ -51,19 +51,15 @@ Python dependencies:
 |---|---|---|---|
 | `paramiko` | ssh-agent authentication to Vault | always | all platforms (via `cryptography`, `bcrypt`, `pynacl`) |
 | `urllib3` | HTTPS | always | pure Python |
-| `gssapi` | Kerberos authentication to Vault | extra `kerberos` (or `all`) | macOS and Windows only. **On Linux it always builds from source** (needs a C compiler and Kerberos headers). |
+| `gssapi` | Kerberos authentication to Vault | always (since 2.7.2) | macOS and Windows only. **On Linux it always builds from source** (needs a C compiler and Kerberos headers). |
 | `qrcode` | QR code on `--headless` | always (since 2.7.2) | pure Python |
 
-Without `gssapi`, `htgettoken` skips Kerberos authentication (with
-`-v` it says so) and goes on to ssh-agent and OIDC. A plain
-`pip install Fermi-Data-Platform-htgettoken` therefore needs no compiler
-on any platform. Use the `kerberos` or `all` extra if you get tokens
-with a Kerberos ticket (`kinit`): that is the normal case on Fermilab
-interactive nodes and in batch jobs.
+On Linux a C compiler and the Kerberos headers must therefore be
+installed first; see [section 3](#3-prerequisites). If they cannot be,
+see [section 4d](#4d-without-root-and-without-system-headers).
 
-Extras: `kerberos` = gssapi; `all` = every optional dependency
-(currently just gssapi). `qr` is empty and kept only so that older
-install commands still work.
+The extras `kerberos`, `qr` and `all` from 2.7.1 are now empty and kept
+only so that older install commands still work.
 
 ## 2. Platform support at a glance
 
@@ -83,8 +79,8 @@ later, and `--ssoapprove` needs 3.8 or later.
 
 ## 3. Prerequisites
 
-System packages are needed only for the `kerberos` (or `all`) extra on
-Linux, plus `jq` everywhere for `htdecodetoken`.
+On Linux, `gssapi` is compiled during the install and needs the packages
+below. `jq` is needed everywhere for `htdecodetoken`.
 
 | Platform | System packages | Notes |
 |---|---|---|
@@ -128,7 +124,7 @@ EL9:
 sudo dnf install gcc krb5-devel python3-devel jq        # once, as root
 python3 -m venv ~/venvs/htgettoken
 ~/venvs/htgettoken/bin/pip install --upgrade pip
-~/venvs/htgettoken/bin/pip install "Fermi-Data-Platform-htgettoken[all]"
+~/venvs/htgettoken/bin/pip install Fermi-Data-Platform-htgettoken
 ```
 
 Debian / Ubuntu:
@@ -136,7 +132,7 @@ Debian / Ubuntu:
 ```
 sudo apt install gcc libkrb5-dev python3-dev python3-venv jq
 python3 -m venv ~/venvs/htgettoken
-~/venvs/htgettoken/bin/pip install "Fermi-Data-Platform-htgettoken[all]"
+~/venvs/htgettoken/bin/pip install Fermi-Data-Platform-htgettoken
 ```
 
 EL8 (system Python is 3.6, use 3.9):
@@ -144,7 +140,7 @@ EL8 (system Python is 3.6, use 3.9):
 ```
 sudo dnf install python39 python39-devel gcc krb5-devel jq
 python3.9 -m venv ~/venvs/htgettoken
-~/venvs/htgettoken/bin/pip install "Fermi-Data-Platform-htgettoken[all]"
+~/venvs/htgettoken/bin/pip install Fermi-Data-Platform-htgettoken
 ```
 
 Then put the venv's `bin` on `PATH` (or symlink the four commands into
@@ -154,19 +150,13 @@ Then put the venv's `bin` on `PATH` (or symlink the four commands into
 export PATH="$HOME/venvs/htgettoken/bin:$PATH"
 ```
 
-Without Kerberos (no compiler or headers needed):
-
-```
-~/venvs/htgettoken/bin/pip install Fermi-Data-Platform-htgettoken
-```
-
 To install an unreleased version straight from the repository:
 
 ```
-pip install "Fermi-Data-Platform-htgettoken[all] @ git+https://github.com/normanajn/Fermi-htgettoken.git@master"
+pip install "Fermi-Data-Platform-htgettoken @ git+https://github.com/normanajn/Fermi-htgettoken.git@master"
 ```
 
-or from a checkout: `pip install ".[all]"`.
+or from a checkout: `pip install .`.
 
 ### 4c. With pipx (isolated command-line install, no root)
 
@@ -185,13 +175,12 @@ Then, without `sudo`:
 
 ```
 pipx ensurepath                # or: python3 -m pipx ensurepath
-pipx install "Fermi-Data-Platform-htgettoken[all]"
+pipx install Fermi-Data-Platform-htgettoken
 ```
 
-With `[all]` or `[kerberos]` the system prerequisites of
-[section 3](#3-prerequisites) are needed, because `gssapi` is built from
-source on Linux. `pipx install Fermi-Data-Platform-htgettoken` without
-extras needs none.
+On Linux, install the system prerequisites of
+[section 3](#3-prerequisites) first, because `gssapi` is built from
+source there.
 
 pipx names the environment after the distribution, so the management
 commands use `Fermi-Data-Platform-htgettoken`, e.g.
@@ -215,13 +204,20 @@ curl -sSL https://github.com/astral-sh/uv/releases/download/0.12.21/uv-x86_64-un
     | tar -xz --strip-components=1 -C ~/bin
 UV_PYTHON_INSTALL_DIR=~/pythons ~/bin/uv python install 3.9
 ~/bin/uv venv --python 3.9 ~/venvs/htgettoken
-~/bin/uv pip install --python ~/venvs/htgettoken/bin/python "Fermi-Data-Platform-htgettoken[all]"
+~/bin/uv pip install --python ~/venvs/htgettoken/bin/python Fermi-Data-Platform-htgettoken
 ```
 
 If `krb5-devel` is **not** available, `gssapi` cannot be built. Either
-install without the `kerberos` extra (Kerberos authentication is then
-skipped), or use conda/mamba, because conda-forge ships prebuilt `krb5`
-and `gssapi`:
+leave it out, in which case Kerberos authentication is skipped:
+
+```
+python3 -m venv ~/venvs/htgettoken
+~/venvs/htgettoken/bin/pip install paramiko urllib3 qrcode
+~/venvs/htgettoken/bin/pip install --no-deps Fermi-Data-Platform-htgettoken
+```
+
+or use conda/mamba, because conda-forge ships prebuilt `krb5` and
+`gssapi`:
 
 ```
 mamba create -n htgettoken -c conda-forge python=3.11 gssapi paramiko urllib3 qrcode jq
@@ -254,7 +250,7 @@ system GSS framework, so no compiler is normally required.
 ```
 brew install pipx jq
 pipx ensurepath
-pipx install "Fermi-Data-Platform-htgettoken[all]"
+pipx install Fermi-Data-Platform-htgettoken
 ```
 
 ### 5b. venv
@@ -262,7 +258,7 @@ pipx install "Fermi-Data-Platform-htgettoken[all]"
 ```
 brew install jq
 python3 -m venv ~/venvs/htgettoken
-~/venvs/htgettoken/bin/pip install "Fermi-Data-Platform-htgettoken[all]"
+~/venvs/htgettoken/bin/pip install Fermi-Data-Platform-htgettoken
 export PATH="$HOME/venvs/htgettoken/bin:$PATH"
 ```
 
@@ -295,7 +291,7 @@ Install a Linux distribution under WSL and follow
 wsl --install -d Ubuntu-24.04
 # then, inside the Ubuntu shell:
 sudo apt install gcc libkrb5-dev python3-dev python3-venv jq pipx
-pipx install "Fermi-Data-Platform-htgettoken[all]"
+pipx install Fermi-Data-Platform-htgettoken
 ```
 
 Browser launch for the OIDC flow goes through `xdg-open`, which in WSL
@@ -329,7 +325,6 @@ Until these are addressed, use WSL2.
 
 | Feature | Extra / package | Install |
 |---|---|---|
-| Kerberos authentication | `gssapi` (extra `kerberos`) | `pip install "Fermi-Data-Platform-htgettoken[kerberos]"` |
 | `--ssoapprove` (approve the CILogon device request through Fermilab SSO) | `requests_fermi_sso` >= 0.3.0 (Python >= 3.8); for `--ssoapprove=yubikey` also its YubiKey helper | not on PyPI; `pip install "git+https://github.com/normanajn/Fermilab-SSO-AccessLib.git"` into the **same** environment (with pipx: `pipx inject Fermi-Data-Platform-htgettoken "git+https://github.com/normanajn/Fermilab-SSO-AccessLib.git"`) |
 | `--ssoapprove`, why not an extra | | PyPI rejects packages whose dependencies are git URLs, so this can become an extra only once `requests_fermi_sso` is itself on PyPI |
 | Token validation in `htdecodetoken` | `scitokens-verify` from `scitokens-cpp` | EL: `dnf install scitokens-cpp`; otherwise optional |
@@ -356,7 +351,7 @@ HTML renderings are in `docs/*.html`.
 htgettoken --version                         # prints 2.7.2 for this fork
 htgettoken --help | head -3
 python -c "import paramiko, urllib3; print('deps ok')"
-python -c "import gssapi; print('kerberos ok')"   # only with the kerberos/all extra
+python -c "import gssapi; print('kerberos ok')"
 printf '%s\n' 'eyJhbGciOiJub25lIn0.eyJleHAiOjAsInN1YiI6InRlc3QifQ.' | htdecodetoken -s -
 ```
 
@@ -372,7 +367,7 @@ htdecodetoken -H
 | Method | Upgrade | Uninstall |
 |---|---|---|
 | RPM | `dnf upgrade htgettoken` | `dnf remove htgettoken` |
-| venv | `~/venvs/htgettoken/bin/pip install --upgrade "Fermi-Data-Platform-htgettoken[all]"` | `rm -rf ~/venvs/htgettoken` |
+| venv | `~/venvs/htgettoken/bin/pip install --upgrade Fermi-Data-Platform-htgettoken` | `rm -rf ~/venvs/htgettoken` |
 | pipx | `pipx upgrade Fermi-Data-Platform-htgettoken` | `pipx uninstall Fermi-Data-Platform-htgettoken` |
 | bootstrap | `git pull && ./bootstrap.sh` | `rm -rf .venv` |
 
@@ -383,9 +378,9 @@ first if you want them gone.
 
 **`gssapi` build fails with `krb5-config: command not found` or
 `gssapi/gssapi.h: No such file`.** Kerberos development headers are
-missing. If you do not need Kerberos authentication, install without
-the `kerberos`/`all` extra instead. Otherwise Install `krb5-devel` (EL) or `libkrb5-dev` (Debian/Ubuntu). On
-macOS, `brew install krb5` and export the paths before retrying:
+missing. Install `krb5-devel` (EL) or `libkrb5-dev` (Debian, Ubuntu,
+Raspberry Pi OS), or leave `gssapi` out as shown in
+[section 4d](#4d-without-root-and-without-system-headers). On macOS, `brew install krb5` and export the paths before retrying:
 
 ```
 export PATH="$(brew --prefix krb5)/bin:$PATH"
@@ -402,8 +397,9 @@ architecture has no wheel (x86_64 Python on Apple silicon). Run
 `pip install --upgrade pip` and use a native interpreter.
 
 **`htgettoken -v` says "Skipping kerberos authentication: the python
-gssapi module is not installed".** Reinstall with the `kerberos` or
-`all` extra.
+gssapi module is not installed".** Install it into the same environment:
+`pip install gssapi`, or with pipx
+`pipx inject Fermi-Data-Platform-htgettoken gssapi`.
 
 **`htgettoken: command not found` after a pipx install.** Run
 `pipx ensurepath` and start a new shell.

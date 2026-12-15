@@ -3,8 +3,8 @@
 # Nonstandard python libraries required:
 #  paramiko
 #  urllib3
-# Optional, only for kerberos authentication (the 'kerberos' extra):
-#  gssapi
+#  gssapi (for kerberos authentication; skipped if it cannot be imported)
+#  qrcode (for --headless; only a hint is shown if it is missing)
 # Optional, only for --ssoapprove:
 #  requests_fermi_sso (https://github.com/normanajn/Fermilab-SSO-AccessLib)
 #
@@ -39,7 +39,7 @@ import secrets
 try:
     import gssapi
 except (ImportError, OSError):
-    # optional: without it kerberos authentication is skipped.  OSError:
+    # tolerated: without it kerberos authentication is skipped.  OSError:
     #  on Windows gssapi is importable but raises when MIT Kerberos for
     #  Windows is not installed.
     gssapi = None

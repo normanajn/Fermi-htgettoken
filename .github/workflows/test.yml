@@ -78,7 +78,7 @@ jobs:
           fi
 
       - name: Install htgettoken
-        run: python -m pip install ".[all]"
+        run: python -m pip install .
 
       - name: Package list
         run: python -m pip list installed

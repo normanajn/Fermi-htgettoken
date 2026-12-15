@@ -11,4 +11,4 @@ jobs:
       - name: Run pylint
         uses: cclauss/GitHub-Action-for-pylint@0.7.0
         with:
-          args: "apk add --no-cache krb5-dev libffi-dev; pip install \".[all]\"; pylint -E src/htgettoken"
+          args: "apk add --no-cache krb5-dev libffi-dev; pip install .; pylint -E src/htgettoken"

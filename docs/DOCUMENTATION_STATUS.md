@@ -44,8 +44,8 @@ tests/unit/                  pytest unit suite; tests/ also holds shell regressi
   failure path both verified 2026-10-19 against htvaultprod.fnal.gov.
 
 - **PyPI package**: published as `Fermi-Data-Platform-htgettoken`, first
-  release 2.7.1 (2026-12-15), by `.github/workflows/pypi.yml`. Kerberos
-  (`gssapi`) is the only optional extra.
+  release 2.7.1 (2026-12-15), by `.github/workflows/pypi.yml`. `qrcode` and
+  `gssapi` are regular dependencies since 2.7.2.
 - **Upstream**: merged through fermitools/htgettoken v2.7.
 
 ## What was done

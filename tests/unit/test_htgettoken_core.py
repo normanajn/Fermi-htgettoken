@@ -424,7 +424,8 @@ def test_version_matches_setup_cfg_and_spec():
 
 
 def test_imports_without_gssapi(monkeypatch):
-    # gssapi is the optional 'kerberos' extra; the module must still load
+    # e.g. installed with --no-deps where gssapi cannot be built; the
+    #  module must still load
     monkeypatch.setitem(sys.modules, "gssapi", None)
     try:
         mod = importlib.reload(htgettoken)

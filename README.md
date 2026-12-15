@@ -9,7 +9,7 @@ storage systems that the Fermi Data Platform provides.
 The original version of htgettoken was designed to work on 
 Scientific Linux platforms. 
 
-This is an independent fork of the original (see: [fermitools/htgettoken](https://github.com/fermitools/htgettoken),
+This is an independent fork of the original (see: [fermitools/htgettoken](https://github.com/fermitools/htgettoken)),
 which adds a number of fixes which allow the tokens to be 
 retrieved on the Mac OSX platform, Windows 10/11, Linux, and even
 Raspberry pi's.  This version also adds support for a number of 
@@ -24,7 +24,7 @@ a web browser to open up from a remote machine -- yes this is VERY useful)
 This is also the behinds the scenes authentication piece of the
 Fermi Data Platform use tools suite and adds a bunch of functionality
 that is needed by those tools to juggle multiple sets of tokens.
-So you will need this version if you plan to use the FDP Broswer
+So you will need this version if you plan to use the FDP Browser
 or any of the fdp commandline tools.
 
 For details on how to use this see the documentation:
@@ -33,14 +33,14 @@ For details on how to use this see the documentation:
 For more task oriented examples take a look at guide with worked examples (getting, inspecting,
 renewing and removing tokens, choosing an authentication method, and
 discovering which issuer roles you can use), see
-[docs/USAGE.md](docs/USAGE.md). The examples there use the Fermilab
+[docs/USAGE.md](https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/USAGE.md). The examples there use the Fermilab
 production vault server `htvaultprod.fnal.gov`.
 
 ## documentation
 
 The man-page sources are the `man/ht*.1` files; their HTML renderings
 (`docs/ht*.html`) are checked in and regenerated with `make man`. A
-task-oriented guide lives in [docs/USAGE.md](docs/USAGE.md). To read the
+task-oriented guide lives in [docs/USAGE.md](https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/USAGE.md). To read the
 man pages in place on this checkout without installing them system-wide:
 
 ```
@@ -64,15 +64,19 @@ published as
 [Fermi-Data-Platform-htgettoken](https://pypi.org/project/Fermi-Data-Platform-htgettoken/)
 (the commands it installs are still called `htgettoken` etc.):
 ```
-pip install "Fermi-Data-Platform-htgettoken[all]"
+pip install Fermi-Data-Platform-htgettoken
 ```
-The `all` extra adds `gssapi` for Kerberos authentication (built from
-source on Linux, so it needs `gcc` and the Kerberos headers). Without
-it, Kerberos authentication is skipped. The upstream project's PyPI package is
+On Linux, `gssapi` (for Kerberos authentication) is compiled during the
+install, so first install a C compiler and the Kerberos and Python headers:
+```
+sudo apt install gcc libkrb5-dev python3-dev      # Debian, Ubuntu, Raspberry Pi OS
+sudo dnf install gcc krb5-devel python3-devel     # RHEL, AlmaLinux, Rocky
+```
+The upstream project's PyPI package is
 [htgettoken](https://pypi.org/project/htgettoken/); do not install both
 into the same environment.
 
-See [docs/INSTALL.md](docs/INSTALL.md) for per-platform installation
+See [docs/INSTALL.md](https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/INSTALL.md) for per-platform installation
 instructions (Linux, macOS, Windows via WSL2), prerequisites, pipx, and
 troubleshooting.
 
@@ -88,7 +92,7 @@ Use `./bootstrap.sh --help` for options, including a custom virtual
 environment path and system dependency handling.
 
 For full build and deployment instructions, including producing PyPI
-distributions and building RPMs, see [docs/BUILD.md](docs/BUILD.md). The
+distributions and building RPMs, see [docs/BUILD.md](https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/BUILD.md). The
 project uses a `src/` layout: the Python package is in `src/htgettoken/`,
 the shell programs (`htdecodetoken`, `htdestroytoken`, `httokensh`) are in
 `scripts/`, man-page sources in `man/`, and tests in `tests/`.

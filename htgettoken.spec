@@ -24,10 +24,9 @@ BuildRequires: python3dist(wheel)
 
 # /usr/bin/htgettoken:
 # For RHEL>=9 the hard requirements are automatically provided by Python
-#  metadata.  gssapi is only an extra ('kerberos') there, so it is listed
-#  explicitly: the rpm always supports kerberos authentication.
-Requires: python3dist(gssapi)
+#  metadata.
 %if 0%{?rhel} && 0%{?rhel} < 9
+Requires: python3dist(gssapi)
 Requires: python3dist(paramiko)
 Requires: python3dist(urllib3)
 Requires: python3dist(qrcode)
@@ -108,6 +107,7 @@ rm -rf $RPM_BUILD_ROOT
 %changelog
 * Tue Dec 15 2026 Andrew Norman <anorman@fnal.gov> 2.7.2-1
 - Require the qrcode python module, so --headless always shows a QR code.
+- Make gssapi a regular python dependency again instead of an extra.
 
 * Tue Dec 15 2026 Andrew Norman <anorman@fnal.gov> 2.7.1-1
 - First release of the Fermi-htgettoken fork, based on upstream 2.7.

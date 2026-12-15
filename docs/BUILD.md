@@ -21,7 +21,7 @@ htgettoken/
 | Purpose | Needs |
 |---|---|
 | Build / run | Python >= 3.9 (project targets 3.5+), `pip`, `build` |
-| Runtime deps | `paramiko`, `urllib3`, `qrcode` (installed automatically); `gssapi` via the `kerberos`/`all` extra |
+| Runtime deps | `paramiko`, `urllib3`, `qrcode`, `gssapi` (installed automatically) |
 | System deps for `gssapi` | Kerberos dev headers + a C toolchain (see below) |
 | `--ssoapprove` (optional) | `requests_fermi_sso` 0.3.0 or later, which needs Python >= 3.8 |
 | Man pages | `groff` (for `make man`) |
@@ -77,7 +77,7 @@ Equivalent manual steps:
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip setuptools wheel build
-python -m pip install -e ".[test,all]"
+python -m pip install -e ".[test]"
 ```
 
 Editable install works with the `src/` layout: `import htgettoken`
