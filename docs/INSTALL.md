@@ -112,7 +112,7 @@ from this fork. To install this fork's version as an RPM, build it
 yourself (BUILD.md section 6) and install the result:
 
 ```
-dnf install ~/rpmbuild/RPMS/noarch/htgettoken-2.7-1.el9.noarch.rpm
+dnf install ~/rpmbuild/RPMS/noarch/htgettoken-2.7.1-1.el9.noarch.rpm
 ```
 
 The RPM is still named `htgettoken`, and it always requires
@@ -336,7 +336,7 @@ HTML renderings are in `docs/*.html`.
 ## 9. Verifying an install
 
 ```
-htgettoken --version                         # prints 2.7 for this fork
+htgettoken --version                         # prints 2.7.1 for this fork
 htgettoken --help | head -3
 python -c "import paramiko, urllib3; print('deps ok')"
 python -c "import gssapi; print('kerberos ok')"   # only with the kerberos/all extra

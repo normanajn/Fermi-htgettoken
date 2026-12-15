@@ -18,7 +18,7 @@
 from __future__ import print_function
 
 prog = "htgettoken"
-version = "2.7"
+version = "2.7.1"
 
 import os
 import sys

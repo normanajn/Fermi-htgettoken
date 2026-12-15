@@ -1,6 +1,6 @@
 Summary: Get OIDC bearer tokens by interacting with Hashicorp vault
 Name: htgettoken
-Version: 2.7
+Version: 2.7.1
 Release: 1%{?dist}
 
 License: BSD-3-Clause
@@ -105,6 +105,13 @@ rm -rf $RPM_BUILD_ROOT
 
 
 %changelog
+* Tue Dec 15 2026 Andrew Norman <anorman@fnal.gov> 2.7.1-1
+- First release of the Fermi-htgettoken fork, based on upstream 2.7.
+- Add --headless, --polltimeout and --ssoapprove options for oidc.
+- Make kerberos support (gssapi) optional.
+- Explain why oidc was skipped when the credkey is missing.
+- Package for PyPI as Fermi-Data-Platform-htgettoken.
+
 * Mon Nov 30 2026 Dave Dykstra <dwd@fnal.gov> 2.7-1
 - Improve retry handling to switch to the next server on any type of error
   instead of only connection timeout.
