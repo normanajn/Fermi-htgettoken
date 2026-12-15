@@ -1,19 +1,36 @@
-# htgettoken
+# Fermi Data Platform - htgettoken
 
-`htgettoken` gets OIDC bearer access tokens by interacting with a
-Hashicorp vault server configured for retrieving and storing OIDC
-refresh tokens using the
-[htvault-config package](https://github.com/fermitools/htvault-config).
+`htgettoken` is a tool suite that gets OIDC bearer access tokens
+from a Hashicorp vault server.  The tokens are specifically for 
+use with the Fermi Data Platform and are linked to specific 
+scientific groups or experiments that are accessing the data 
+storage systems that the Fermi Data Platform provides.
 
-> This is an independent working copy maintained at
-> [normanajn/Fermi-htgettoken](https://github.com/normanajn/Fermi-htgettoken),
-> derived from the upstream project
-> [fermitools/htgettoken](https://github.com/fermitools/htgettoken).
+The original version of htgettoken was designed to work on 
+Scientific Linux platforms. 
 
-For details on its usage please see the
+This is an independent fork of the original (see: [fermitools/htgettoken](https://github.com/fermitools/htgettoken),
+which adds a number of fixes which allow the tokens to be 
+retrieved on the Mac OSX platform, Windows 10/11, Linux, and even
+Raspberry pi's.  This version also adds support for a number of 
+"headless" modes of operation which are needed when running in 
+specific batch operations modes.  There is also additional support
+for external browser integration via a QR code displayed on 
+the terminal (i.e. you can have it pop up a ASCII art QR code 
+on your remote ssh session, snap a photo w/ your phone and auth
+that way getting a token in your ssh session, instead of trying to get
+a web browser to open up from a remote machine -- yes this is VERY useful)
+
+This is also the behinds the scenes authentication piece of the
+Fermi Data Platform use tools suite and adds a bunch of functionality
+that is needed by those tools to juggle multiple sets of tokens.
+So you will need this version if you plan to use the FDP Broswer
+or any of the fdp commandline tools.
+
+For details on how to use this see the documentation:
 [man page](https://htmlpreview.github.io/?https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/htgettoken.html).
 
-For a task-oriented guide with worked examples (getting, inspecting,
+For more task oriented examples take a look at guide with worked examples (getting, inspecting,
 renewing and removing tokens, choosing an authentication method, and
 discovering which issuer roles you can use), see
 [docs/USAGE.md](docs/USAGE.md). The examples there use the Fermilab
