@@ -33,6 +33,7 @@ jobs:
           - "3.6"
           - "3.8"
           - "3.9"
+          - "3.10"
           - "3.11"
           - "3.12"
         exclude:
@@ -65,13 +66,15 @@ jobs:
           architecture: ${{ matrix.os == 'macOS' && (matrix.python-version == '3.7' || matrix.python-version == '3.8') && 'x64' || '' }}
           use-mamba: true
 
-      # install krb5 for gssapi
+      # install krb5 for gssapi.  Require the CPython build: otherwise, to
+      # get a krb5 that needs openssl 4, the solver may replace CPython
+      # with GraalPy, where installing the dependencies fails.
       - name: Install krb5
         run: |
           if [ "$RUNNER_OS" = "Windows" ]; then
             conda install krb5
           else
-            mamba install krb5
+            mamba install krb5 "python=${{ matrix.python-version }}=*_cpython"
           fi
 
       - name: Install htgettoken
