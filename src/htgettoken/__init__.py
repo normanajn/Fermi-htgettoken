@@ -18,7 +18,7 @@
 from __future__ import print_function
 
 prog = "htgettoken"
-version = "2.7.1"
+version = "2.7.2"
 
 import os
 import sys
@@ -114,9 +114,9 @@ def logerr(*args, **kwargs):
 
 def displayHeadlessAuth(auth_url, usercode):
     """Display the oidc device URL and code on stderr so the authentication
-    can be completed from a separate device (no local browser).  If the
-    optional 'qrcode' module is installed, also render a scannable QR code
-    of the URL.  Everything goes to stderr so it is visible regardless of
+    can be completed from a separate device (no local browser).  Also
+    render a scannable QR code of the URL, unless the 'qrcode' module is
+    missing.  Everything goes to stderr so it is visible regardless of
     where the token output is being sent.
     """
     logerr("")
@@ -754,7 +754,7 @@ def main(args=None):
                       help="run without opening a local browser: never run a "
                       "web-open command, keep oidc enabled even with no "
                       "terminal, display the device URL and code (and a QR "
-                      "code if the qrcode module is installed) on stderr, and "
+                      "code of the URL) on stderr, and "
                       "use the longer --polltimeout")
     parser.add_option("--ssoapprove",
                       type="choice", metavar="method",

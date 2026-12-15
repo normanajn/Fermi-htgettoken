@@ -1,7 +1,7 @@
 # Documentation status
 
 Tracks documentation coverage for the htgettoken package. Updated
-2026-10-10.
+2026-12-15 (2.7.2).
 
 ## Coverage matrix
 
@@ -27,12 +27,10 @@ tests/unit/                  pytest unit suite; tests/ also holds shell regressi
 
 - **Headless OIDC** (`--headless`): runs OIDC with no local browser —
   suppresses the web-open command, keeps OIDC enabled with no TTY, prints
-  the device URL to stderr, plus a QR code when the optional `qrcode`
-  module is installed (the code is boxed separately only when Vault returns
+  the device URL to stderr, plus a QR code (the code is boxed separately only when Vault returns
   a `user_code` field; htvaultprod does not), and raises the OIDC poll timeout
   to 300s. `--polltimeout=<seconds>` makes the timeout configurable.
-  Optional dependency exposed as the `qr` extra (`pip install
-  htgettoken[qr]`). Covered by unit tests and verified end-to-end against
+  `qrcode` is a regular dependency since 2.7.2. Covered by unit tests and verified end-to-end against
   htvaultprod.fnal.gov.
 - **Automatic device approval** (`--ssoapprove=yubikey|password`,
   with `--ssocookiefile`, `--ssopinfile`, `--ssoidp`): after the device
@@ -44,6 +42,11 @@ tests/unit/                  pytest unit suite; tests/ also holds shell regressi
   Unit tests cover the helper with a stand-in package. Live:
   `--ssoapprove=yubikey` end to end (tokens stored) and the no-terminal
   failure path both verified 2026-10-19 against htvaultprod.fnal.gov.
+
+- **PyPI package**: published as `Fermi-Data-Platform-htgettoken`, first
+  release 2.7.1 (2026-12-15), by `.github/workflows/pypi.yml`. Kerberos
+  (`gssapi`) is the only optional extra.
+- **Upstream**: merged through fermitools/htgettoken v2.7.
 
 ## What was done
 

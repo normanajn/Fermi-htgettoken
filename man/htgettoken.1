@@ -321,9 +321,7 @@ machines with no display.  This never runs a web-open command, keeps OIDC
 enabled even when there is no controlling terminal (so it works in a
 pipe), and displays the device authentication URL and user code on
 standard error so the login can be completed from any other device, such
-as a phone.  If the optional
-.B qrcode
-Python module is installed, a scannable QR code of the URL is also shown.
+as a phone.  A scannable QR code of the URL is also shown.
 The OIDC poll timeout is raised to the
 .I \-\-polltimeout
 default of 300 seconds to allow time to complete the login elsewhere.

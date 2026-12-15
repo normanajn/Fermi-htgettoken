@@ -52,7 +52,7 @@ Python dependencies:
 | `paramiko` | ssh-agent authentication to Vault | always | all platforms (via `cryptography`, `bcrypt`, `pynacl`) |
 | `urllib3` | HTTPS | always | pure Python |
 | `gssapi` | Kerberos authentication to Vault | extra `kerberos` (or `all`) | macOS and Windows only. **On Linux it always builds from source** (needs a C compiler and Kerberos headers). |
-| `qrcode` | QR code on `--headless` | extra `qr` (or `all`) | pure Python |
+| `qrcode` | QR code on `--headless` | always (since 2.7.2) | pure Python |
 
 Without `gssapi`, `htgettoken` skips Kerberos authentication (with
 `-v` it says so) and goes on to ssh-agent and OIDC. A plain
@@ -61,7 +61,9 @@ on any platform. Use the `kerberos` or `all` extra if you get tokens
 with a Kerberos ticket (`kinit`): that is the normal case on Fermilab
 interactive nodes and in batch jobs.
 
-Extras: `kerberos` = gssapi, `qr` = qrcode, `all` = both.
+Extras: `kerberos` = gssapi; `all` = every optional dependency
+(currently just gssapi). `qr` is empty and kept only so that older
+install commands still work.
 
 ## 2. Platform support at a glance
 
@@ -69,7 +71,7 @@ Extras: `kerberos` = gssapi, `qr` = qrcode, `all` = both.
 |---|---|---|
 | EL9 (Alma/Rocky/RHEL 9) | OSG RPM, or pip in a venv | Supported, tested (Python 3.9) |
 | EL8 (Alma/Rocky/RHEL 8) | OSG RPM, or pip with Python 3.9 in a venv | Supported, tested (Python 3.9; system 3.6 is too old for `--ssoapprove`) |
-| Debian / Ubuntu | pip in a venv, or pipx | Supported |
+| Debian / Ubuntu / Raspberry Pi OS | pipx, or pip in a venv | Supported |
 | macOS (arm64 and x86_64) | `./bootstrap.sh`, or pipx | Supported, tested (Python 3.12) |
 | Windows 11, WSL2 | Follow the Linux instructions inside WSL | Supported |
 | Windows 11, native | none | **Not supported yet** (see [section 6](#6-windows)) |
@@ -112,7 +114,7 @@ from this fork. To install this fork's version as an RPM, build it
 yourself (BUILD.md section 6) and install the result:
 
 ```
-dnf install ~/rpmbuild/RPMS/noarch/htgettoken-2.7.1-1.el9.noarch.rpm
+dnf install ~/rpmbuild/RPMS/noarch/htgettoken-2.7.2-1.el9.noarch.rpm
 ```
 
 The RPM is still named `htgettoken`, and it always requires
@@ -155,7 +157,7 @@ export PATH="$HOME/venvs/htgettoken/bin:$PATH"
 Without Kerberos (no compiler or headers needed):
 
 ```
-~/venvs/htgettoken/bin/pip install "Fermi-Data-Platform-htgettoken[qr]"
+~/venvs/htgettoken/bin/pip install Fermi-Data-Platform-htgettoken
 ```
 
 To install an unreleased version straight from the repository:
@@ -171,8 +173,18 @@ or from a checkout: `pip install ".[all]"`.
 `pipx` creates and manages a private venv per application and links its
 commands into `~/.local/bin`. It is the cleanest per-user install.
 
+Install pipx itself with the system package manager where there is one:
+
 ```
-python3 -m pip install --user pipx && python3 -m pipx ensurepath
+sudo apt install pipx          # Debian / Ubuntu / Raspberry Pi OS
+brew install pipx              # macOS
+python3 -m pip install --user pipx    # elsewhere, e.g. EL8 / EL9
+```
+
+Then, without `sudo`:
+
+```
+pipx ensurepath                # or: python3 -m pipx ensurepath
 pipx install "Fermi-Data-Platform-htgettoken[all]"
 ```
 
@@ -184,6 +196,12 @@ extras needs none.
 pipx names the environment after the distribution, so the management
 commands use `Fermi-Data-Platform-htgettoken`, e.g.
 `pipx upgrade Fermi-Data-Platform-htgettoken`.
+
+**`error: externally-managed-environment`**: current Debian, Ubuntu and
+Raspberry Pi OS refuse `pip install` into the system Python (PEP 668),
+with or without `sudo`. Use pipx as above, or a virtual environment
+([section 4b](#4b-with-pip-in-a-virtual-environment-any-distribution-no-root)),
+rather than `--break-system-packages`.
 
 ### 4d. Without root and without system headers
 
@@ -312,7 +330,6 @@ Until these are addressed, use WSL2.
 | Feature | Extra / package | Install |
 |---|---|---|
 | Kerberos authentication | `gssapi` (extra `kerberos`) | `pip install "Fermi-Data-Platform-htgettoken[kerberos]"` |
-| QR code on `--headless` | `qrcode` (extra `qr`) | `pip install "Fermi-Data-Platform-htgettoken[qr]"` |
 | `--ssoapprove` (approve the CILogon device request through Fermilab SSO) | `requests_fermi_sso` >= 0.3.0 (Python >= 3.8); for `--ssoapprove=yubikey` also its YubiKey helper | not on PyPI; `pip install "git+https://github.com/normanajn/Fermilab-SSO-AccessLib.git"` into the **same** environment (with pipx: `pipx inject Fermi-Data-Platform-htgettoken "git+https://github.com/normanajn/Fermilab-SSO-AccessLib.git"`) |
 | `--ssoapprove`, why not an extra | | PyPI rejects packages whose dependencies are git URLs, so this can become an extra only once `requests_fermi_sso` is itself on PyPI |
 | Token validation in `htdecodetoken` | `scitokens-verify` from `scitokens-cpp` | EL: `dnf install scitokens-cpp`; otherwise optional |
@@ -336,7 +353,7 @@ HTML renderings are in `docs/*.html`.
 ## 9. Verifying an install
 
 ```
-htgettoken --version                         # prints 2.7.1 for this fork
+htgettoken --version                         # prints 2.7.2 for this fork
 htgettoken --help | head -3
 python -c "import paramiko, urllib3; print('deps ok')"
 python -c "import gssapi; print('kerberos ok')"   # only with the kerberos/all extra

@@ -67,9 +67,8 @@ published as
 pip install "Fermi-Data-Platform-htgettoken[all]"
 ```
 The `all` extra adds `gssapi` for Kerberos authentication (built from
-source on Linux, so it needs `gcc` and the Kerberos headers) and
-`qrcode` for `--headless`. Without extras, Kerberos authentication is
-skipped. The upstream project's PyPI package is
+source on Linux, so it needs `gcc` and the Kerberos headers). Without
+it, Kerberos authentication is skipped. The upstream project's PyPI package is
 [htgettoken](https://pypi.org/project/htgettoken/); do not install both
 into the same environment.
 

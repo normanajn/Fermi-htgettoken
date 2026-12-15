@@ -1,6 +1,6 @@
 Summary: Get OIDC bearer tokens by interacting with Hashicorp vault
 Name: htgettoken
-Version: 2.7.1
+Version: 2.7.2
 Release: 1%{?dist}
 
 License: BSD-3-Clause
@@ -30,6 +30,7 @@ Requires: python3dist(gssapi)
 %if 0%{?rhel} && 0%{?rhel} < 9
 Requires: python3dist(paramiko)
 Requires: python3dist(urllib3)
+Requires: python3dist(qrcode)
 %endif
 # /usr/bin/httokendecode:
 Requires: jq
@@ -105,6 +106,9 @@ rm -rf $RPM_BUILD_ROOT
 
 
 %changelog
+* Tue Dec 15 2026 Andrew Norman <anorman@fnal.gov> 2.7.2-1
+- Require the qrcode python module, so --headless always shows a QR code.
+
 * Tue Dec 15 2026 Andrew Norman <anorman@fnal.gov> 2.7.1-1
 - First release of the Fermi-htgettoken fork, based on upstream 2.7.
 - Add --headless, --polltimeout and --ssoapprove options for oidc.

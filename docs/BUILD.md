@@ -21,7 +21,7 @@ htgettoken/
 | Purpose | Needs |
 |---|---|
 | Build / run | Python >= 3.9 (project targets 3.5+), `pip`, `build` |
-| Runtime deps | `paramiko`, `urllib3` (installed automatically); `gssapi` via the `kerberos`/`all` extra |
+| Runtime deps | `paramiko`, `urllib3`, `qrcode` (installed automatically); `gssapi` via the `kerberos`/`all` extra |
 | System deps for `gssapi` | Kerberos dev headers + a C toolchain (see below) |
 | `--ssoapprove` (optional) | `requests_fermi_sso` 0.3.0 or later, which needs Python >= 3.8 |
 | Man pages | `groff` (for `make man`) |
@@ -57,7 +57,7 @@ installed, since `gssapi` is built from source):
 curl -sSL https://github.com/astral-sh/uv/releases/download/0.12.21/uv-x86_64-unknown-linux-gnu.tar.gz \
     | tar -xz --strip-components=1 -C ~/bin
 UV_PYTHON_INSTALL_DIR=~/pythons ~/bin/uv python install 3.9
-~/bin/uv venv --python 3.9 venv && ~/bin/uv pip install --python venv/bin/python ".[qr]"
+~/bin/uv venv --python 3.9 venv && ~/bin/uv pip install --python venv/bin/python .
 ```
 
 ## 2. Build from source (developer setup)

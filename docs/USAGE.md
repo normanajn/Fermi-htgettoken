@@ -154,12 +154,9 @@ needed. Only a Vault server that returns the code as a separate
 
 htvaultprod.fnal.gov does not, so the box does not appear there.
 
-If the optional `qrcode` module is installed, a scannable QR code of the
-URL is also printed:
-
-```
-pip install "Fermi-Data-Platform-htgettoken[qr]"   # or: pip install qrcode
-```
+A scannable QR code of the URL is also printed. Version 2.7.1 shows it
+only if you add the `qrcode` module yourself; from 2.7.2 it is always
+installed.
 
 `--headless` raises the OIDC poll timeout to 300 seconds (from the default
 120) to allow time to finish on the other device. Tune it with
