@@ -623,7 +623,7 @@ class Wizard:
         setOption(defaults, "headless", "headless" in picked)
         try:
             import requests_fermi_sso  # noqa: F401
-        except Exception:
+        except ImportError:
             if not defaults.get("ssoapprove"):
                 return
         methods = [("", "no, I approve logins myself")]
