@@ -41,7 +41,7 @@ htgettoken gets OIDC bearer tokens by interacting with Hashicorp vault
 
 %files
 %license COPYING
-%doc README.md docs/USAGE.md
+%doc README.md docs/USAGE.md docs/GettingStarted.md
 %{_bindir}/*
 %{_datadir}/man/man1/*
 %{python3_sitelib}/*

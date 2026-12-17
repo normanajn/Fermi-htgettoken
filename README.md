@@ -38,6 +38,9 @@ production vault server `htvaultprod.fnal.gov`.
 
 ## quick setup
 
+New here? Follow [docs/GettingStarted.md](https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/GettingStarted.md)
+to install and configure everything step by step.
+
 Run `htgettoken-doctor` once. It lets you select your experiments on the
 Fermi Data Platform, their roles and other defaults, saves them in `~/.config/htgettoken/config.yaml` and creates the
 credkey files. After that, `htgettoken` needs no options:

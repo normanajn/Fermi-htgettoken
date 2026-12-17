@@ -40,7 +40,7 @@ tests/unit/                  pytest unit suite; tests/ also holds shell regressi
   | Role names derived from all directories exist in vault | | not verified |
   | Login and token test started from the wizard | live vault | not yet run |
   | Linux | by hand, by the maintainer, 2026-12-17 | pass |
-  | RPM build | | not yet run |
+  | RPM build, EL 8, 9 and 10 | CI | pass |
 
 
 - **Headless OIDC** (`--headless`): runs OIDC with no local browser —

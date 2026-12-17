@@ -214,7 +214,7 @@ leave it out, in which case Kerberos authentication is skipped:
 
 ```
 python3 -m venv ~/venvs/htgettoken
-~/venvs/htgettoken/bin/pip install paramiko urllib3 qrcode
+~/venvs/htgettoken/bin/pip install paramiko urllib3 qrcode PyYAML
 ~/venvs/htgettoken/bin/pip install --no-deps Fermi-Data-Platform-htgettoken
 ```
 
@@ -222,7 +222,7 @@ or use conda/mamba, because conda-forge ships prebuilt `krb5` and
 `gssapi`:
 
 ```
-mamba create -n htgettoken -c conda-forge python=3.11 gssapi paramiko urllib3 qrcode jq
+mamba create -n htgettoken -c conda-forge python=3.11 gssapi paramiko urllib3 qrcode pyyaml jq
 mamba activate htgettoken
 pip install --no-deps Fermi-Data-Platform-htgettoken
 ```
