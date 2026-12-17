@@ -1,5 +1,5 @@
 <!-- Creator     : groff version 1.24.1 -->
-<!-- CreationDate: Tue Dec 15 17:13:54 2026 -->
+<!-- CreationDate: Thu Dec 17 10:26:36 2026 -->
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
 "http://www.w3.org/TR/html4/loose.dtd">
 <html>
@@ -25,6 +25,7 @@
 <a href="#DESCRIPTION">DESCRIPTION</a><br>
 <a href="#OPTIONS">OPTIONS</a><br>
 <a href="#ENVIRONMENT">ENVIRONMENT</a><br>
+<a href="#CONFIGURATION FILE">CONFIGURATION FILE</a><br>
 <a href="#EXAMPLES">EXAMPLES</a><br>
 <a href="#EXIT VALUES">EXIT VALUES</a><br>
 <a href="#AUTHOR">AUTHOR</a><br>
@@ -244,7 +245,14 @@ to <i>--nooidc&nbsp;--nokerberos&nbsp;--nossh</i>.</p>
 <p style="margin-left:6%;"><b>-c&nbsp;path</b>,&nbsp;<b>--configdir=path</b></p>
 
 <p style="margin-left:15%;">The path to a directory to save
-<b>htgettoken</b> configuration information.</p>
+<b>htgettoken</b> configuration information. Default options
+are read from config.yaml in this directory; see
+CONFIGURATION FILE below.</p>
+
+<p style="margin-left:6%;"><b>--noconfig</b></p>
+
+<p style="margin-left:15%;">Do not read the configuration
+file.</p>
 
 <p style="margin-left:6%;"><b>--credkey=key</b></p>
 
@@ -517,9 +525,9 @@ only.</p>
 <p style="margin-left:6%;"><b>HTGETTOKENOPTS</b></p>
 
 <p style="margin-left:15%;">Default options. These options
-override any conflicting options from the optserver, but are
-overridden by any conflicting options from the command
-line.</p>
+override any conflicting options from the configuration file
+and the optserver, but are overridden by any conflicting
+options from the command line.</p>
 
 <p style="margin-left:6%;"><b>KRB5CCNAME</b></p>
 
@@ -551,6 +559,41 @@ details see the <i>--outfile</i> option.</p>
 
 <p style="margin-left:15%;">Default directory for CA
 certificates. See also the <i>--capath</i> option.</p>
+
+<h2>CONFIGURATION FILE
+<a name="CONFIGURATION FILE"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">Default options
+can be set in %configdir/config.yaml, by default
+˜/.config/htgettoken/config.yaml.
+<b>htgettoken-doctor</b>(1) creates it interactively. For
+example:</p>
+
+<p style="margin-left:15%; margin-top: 1em">defaults: # for
+every run <br>
+vaultserver: htvaultprod.fnal.gov <br>
+issuer: amsc # when there is no -i <br>
+issuers: <br>
+amsc: # when the issuer is amsc <br>
+role: novaendread # when there is no -r <br>
+roles: <br>
+novaendread: {} <br>
+novaendwrite: # when the role is novaendwrite <br>
+outfile: /tmp/bt_u%uid-amsc-novaendwrite</p>
+
+<p style="margin-left:6%; margin-top: 1em">Each section can
+contain any long option of this page without the leading
+dashes, except configdir and noconfig. Options that take no
+value are true or false. More specific sections override
+less specific ones. Unknown options are errors.</p>
+
+<p style="margin-left:6%; margin-top: 1em">The order of
+priority is the command line, then HTGETTOKENOPTS, then this
+file, then the optserver. The environment variables
+BEARER_TOKEN_FILE and X509_CERT_DIR also override
+<i>outfile</i> and <i>capath</i> in this file.</p>
 
 <h2>EXAMPLES
 <a name="EXAMPLES"></a>
@@ -725,8 +768,8 @@ usage errors</p></td>
 
 
 
-<p style="margin-left:6%; margin-top: 1em">htdecodetoken(1),
-htdestroytoken(1), httokensh(1)</p>
+<p style="margin-left:6%; margin-top: 1em">htgettoken-doctor(1),
+htdecodetoken(1), htdestroytoken(1), httokensh(1)</p>
 <hr>
 </body>
 </html>

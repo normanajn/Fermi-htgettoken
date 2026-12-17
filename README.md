@@ -36,6 +36,19 @@ discovering which issuer roles you can use), see
 [docs/USAGE.md](https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/USAGE.md). The examples there use the Fermilab
 production vault server `htvaultprod.fnal.gov`.
 
+## quick setup
+
+New here? Follow [docs/GettingStarted.md](https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/GettingStarted.md)
+to install and configure everything step by step.
+
+Run `htgettoken-doctor` once. It lets you select your experiments on the
+Fermi Data Platform, their roles and other defaults, saves them in `~/.config/htgettoken/config.yaml` and creates the
+credkey files. After that, `htgettoken` needs no options:
+```
+htgettoken-doctor
+htgettoken
+```
+
 ## documentation
 
 The man-page sources are the `man/ht*.1` files; their HTML renderings
@@ -126,6 +139,8 @@ integration.
 A few additional helpful commands are bundled with htgettoken.
 Click on each one below to see their man pages.
 
+- [htgettoken-doctor](https://htmlpreview.github.io/?https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/htgettoken-doctor.html) --
+  checks the setup and sets default issuers, roles and options
 - [htdecodetoken/httokendecode](https://htmlpreview.github.io/?https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/htdecodetoken.html) --
   decodes JSON Web Tokens that it finds either according to a given
   filename or based on the

@@ -1,7 +1,7 @@
 VERSION := $(shell sed -n 's/^Version: //p' htgettoken.spec)
 
 # Man-page sources live in man/ ; their HTML renderings are kept in docs/ .
-MANNAMES := htgettoken htdestroytoken htdecodetoken httokensh
+MANNAMES := htgettoken htgettoken-doctor htdestroytoken htdecodetoken httokensh
 MANPAGES := $(addprefix man/,$(addsuffix .1,$(MANNAMES)))
 HTMLPAGES := $(addprefix docs/,$(addsuffix .html,$(MANNAMES)))
 

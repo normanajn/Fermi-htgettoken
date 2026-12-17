@@ -13,6 +13,7 @@ For the exhaustive option reference, see the man pages
 ## Contents
 
 - [Concepts](#concepts)
+- [Setting your defaults: htgettoken-doctor](#setting-your-defaults-htgettoken-doctor)
 - [Getting a token](#getting-a-token)
 - [Choosing an authentication method](#choosing-an-authentication-method)
 - [Headless / unattended use](#headless--unattended-use)
@@ -44,6 +45,61 @@ HashiCorp Vault server configured with
 A **vault token** is long-lived and lets you mint bearer tokens without
 re-authenticating. A **bearer token** is the short-lived credential you
 actually present to services.
+
+## Setting your defaults: htgettoken-doctor
+
+`htgettoken-doctor` is a full-screen wizard that writes your defaults to
+`~/.config/htgettoken/config.yaml`:
+
+1. It checks your setup and lists the experiments on the Fermi Data
+   Platform, which are the directories below `/amsc` (read over WebDAV,
+   without a token).
+2. You select the experiments that you are a member of.
+3. You select which of their roles to enable: `<experiment>read` and
+   `<experiment>write` at the `amsc` issuer.
+4. It asks for the default role, vault server, authentication methods,
+   token files and other options, and creates missing credkey files by an
+   OIDC login or from a key you enter.
+
+Space selects, Enter accepts, Esc goes back, `+` adds an entry that is not
+in the list, and Ctrl-C quits without writing anything.
+
+```
+htgettoken-doctor              # guided setup; run again to change it
+htgettoken-doctor --dry-run    # ask, but write nothing
+htgettoken-doctor --check      # only check; exit value 1 on problems
+htgettoken-doctor --list       # list the experiments and their roles
+```
+
+Check results are green (ok), yellow (note) or red (failure) on a
+terminal. Set `NO_COLOR` or use `--color=never` to turn that off.
+
+Afterwards `htgettoken` alone gets a token for your default issuer and
+role, `-i nova` uses nova's own default role, and
+`-i amsc -r novaendwrite` selects one explicitly. The file can also be
+edited by hand:
+
+```yaml
+defaults:                     # for every run
+  vaultserver: htvaultprod.fnal.gov
+  issuer: amsc                # when there is no -i
+issuers:
+  amsc:                       # when the issuer is amsc
+    role: novaendread         # when there is no -r
+    roles:
+      novaendread: {}
+      novaendwrite:           # when the role is novaendwrite
+        outfile: /tmp/bt_u%uid-amsc-novaendwrite
+```
+
+Any long option of `htgettoken` can be used in any section, with `true` or
+`false` for options that take no value. `--noconfig` ignores the file.
+
+If you choose separate token files, point other programs at the one you
+want, for example
+`export BEARER_TOKEN_FILE=/tmp/bt_u$(id -u)-amsc-novaendwrite`.
+`htdestroytoken` likewise only removes the standard files unless
+`BEARER_TOKEN_FILE` and `VAULT_TOKEN_FILE` are set.
 
 ## Getting a token
 
@@ -242,7 +298,11 @@ htgettoken -a htvaultprod.fnal.gov -i mu2e -r production
 
 ## Discovering which roles you can use
 
-Roles are defined per issuer by each experiment's credential
+For the Fermi Data Platform (issuer `amsc`), `htgettoken-doctor --list`
+shows the experiments and the roles that follow from their names. It does
+not know which of them were granted to you.
+
+For other issuers, roles are defined by each experiment's credential
 administrators, and Vault does not offer regular users a self-service
 listing. Do **not** probe the production server by scripting requests
 across many guessed role names — on a production endpoint that pattern
@@ -395,7 +455,7 @@ htgettoken -a htvaultprod.fnal.gov -i mu2e --minsecs=600
 
 | Variable | Effect |
 |---|---|
-| `HTGETTOKENOPTS` | Default options; overridden by the command line, override the optserver. |
+| `HTGETTOKENOPTS` | Default options; overridden by the command line, override the configuration file and the optserver. |
 | `BEARER_TOKEN_FILE` | Default bearer token location. |
 | `VAULT_TOKEN_FILE` | Vault token location used by `htdestroytoken`. |
 | `XDG_RUNTIME_DIR` | Base for the default bearer token path if `BEARER_TOKEN_FILE` is unset. |
@@ -411,8 +471,14 @@ From highest to lowest priority:
 
 1. Command-line options
 2. `HTGETTOKENOPTS` environment variable
-3. Options fetched from an `--optserver`
-4. Built-in defaults
+3. `~/.config/htgettoken/config.yaml` (role, then issuer, then defaults
+   section)
+4. Options fetched from an `--optserver`
+5. Built-in defaults
+
+`BEARER_TOKEN_FILE` and `X509_CERT_DIR` also override `outfile` and
+`capath` in the configuration file. A `.env` file is deliberately not read:
+one in the current directory could send your login to another server.
 
 ## Troubleshooting
 

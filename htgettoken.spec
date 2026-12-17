@@ -30,6 +30,7 @@ Requires: python3dist(gssapi)
 Requires: python3dist(paramiko)
 Requires: python3dist(urllib3)
 Requires: python3dist(qrcode)
+Requires: python3dist(pyyaml)
 %endif
 # /usr/bin/httokendecode:
 Requires: jq
@@ -40,7 +41,7 @@ htgettoken gets OIDC bearer tokens by interacting with Hashicorp vault
 
 %files
 %license COPYING
-%doc README.md docs/USAGE.md
+%doc README.md docs/USAGE.md docs/GettingStarted.md
 %{_bindir}/*
 %{_datadir}/man/man1/*
 %{python3_sitelib}/*
@@ -85,15 +86,15 @@ chmod +x pip-wrapper
 %global __python3 %{__python3_original}
 %endif
 
-# add -I to the shebang on the main program to ignore PYTHONPATH
+# add -I to the shebang on the python programs to ignore PYTHONPATH
 %define py3_shebang_flags I
-%py3_shebang_fix %{buildroot}%{_bindir}/%{name}
+%py3_shebang_fix %{buildroot}%{_bindir}/%{name} %{buildroot}%{_bindir}/%{name}-doctor
 # link httokendecode to htdecodetoken
 (cd %{buildroot}%{_bindir}/; ln -s htdecodetoken httokendecode)
 # install man pages
 mkdir -p %{buildroot}%{_datadir}/man/man1
 gzip -c man/%{name}.1 >%{buildroot}%{_datadir}/man/man1/%{name}.1.gz
-for f in %{name} htdestroytoken htdecodetoken httokensh; do
+for f in %{name} %{name}-doctor htdestroytoken htdecodetoken httokensh; do
     gzip -c man/$f.1 >%{buildroot}%{_datadir}/man/man1/$f.1.gz
 done
 ln -s htdecodetoken.1 %{buildroot}%{_datadir}/man/man1/httokendecode.1.gz

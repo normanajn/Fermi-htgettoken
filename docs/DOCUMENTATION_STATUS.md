@@ -1,13 +1,14 @@
 # Documentation status
 
 Tracks documentation coverage for the htgettoken package. Updated
-2026-12-15 (2.7.2).
+2026-12-17 (2.7.2 plus the unreleased `feature/doctor` branch).
 
 ## Coverage matrix
 
 | Utility | man page (`.1`) | HTML | EXAMPLES section | In USAGE.md | `man` resolves locally |
 |---|---|---|---|---|---|
 | `htgettoken` | yes | yes | yes (Fermilab) | yes | yes |
+| `htgettoken-doctor` | yes | yes | yes (Fermilab) | yes | yes (`make man1`) |
 | `htdecodetoken` | yes | yes | yes (Fermilab) | yes | yes |
 | `httokendecode` (alias) | via alias | — | via alias | yes | yes (`make man1`) |
 | `htdestroytoken` | yes | yes | yes (Fermilab) | yes | yes |
@@ -24,6 +25,23 @@ tests/unit/                  pytest unit suite; tests/ also holds shell regressi
 ```
 
 ## Features
+
+- **Configuration file and `htgettoken-doctor`** (unreleased): per-issuer
+  and per-role defaults in `~/.config/htgettoken/config.yaml`, and a
+  full-screen wizard that writes them and the credkey files. It lists the
+  experiments from the Fermi Data Platform's `/amsc` directory.
+
+  | Tested | How | Result |
+  |---|---|---|
+  | Config priority, validation, save | unit tests | pass |
+  | Wizard steps, going back, dry run, interruption, `--check` | unit tests, simulated screens | pass |
+  | Real curses screens and keys in a pseudo-terminal | unit tests (Python 3.9, 3.12) | pass |
+  | Live `/amsc` listing and vault health check | macOS, by hand | pass |
+  | Role names derived from all directories exist in vault | | not verified |
+  | Login and token test started from the wizard | live vault | not yet run |
+  | Linux | by hand, by the maintainer, 2026-12-17 | pass |
+  | RPM build, EL 8, 9 and 10 | CI | pass |
+
 
 - **Headless OIDC** (`--headless`): runs OIDC with no local browser —
   suppresses the web-open command, keeps OIDC enabled with no TTY, prints
@@ -86,6 +104,19 @@ tests/unit/                  pytest unit suite; tests/ also holds shell regressi
   issued token, rather than scanning the production server.
 
 ## Design decisions
+
+- **Experiments come from anonymous WebDAV**, so a new user can be offered a
+  list before having any token. Role names are derived as
+  `<directory>read` / `<directory>write`; vault is not probed for them.
+- **The wizard uses curses**, from the standard library, to avoid another
+  dependency. `--check` and `--list` work without it.
+- **Only the read role is suggested** for a newly selected experiment.
+- **Default role is per issuer**, so changing `-i` never carries over a role
+  that the other issuer does not have.
+- **The doctor makes one unauthenticated health request per vault server**
+  (two if it has to retry) and never probes for roles.
+- **No `.env` support**: a file in the current directory could redirect a
+  login to another server.
 
 - **No endpoint enumeration.** Scripting role/issuer name sweeps against a
   production Vault resembles reconnaissance; documentation instead relies

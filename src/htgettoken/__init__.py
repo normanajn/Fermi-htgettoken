@@ -5,6 +5,7 @@
 #  urllib3
 #  gssapi (for kerberos authentication; skipped if it cannot be imported)
 #  qrcode (for --headless; only a hint is shown if it is missing)
+#  yaml (only imported if there is a configuration file)
 # Optional, only for --ssoapprove:
 #  requests_fermi_sso (https://github.com/normanajn/Fermilab-SSO-AccessLib)
 #
@@ -47,6 +48,7 @@ import paramiko
 from optparse import OptionParser, SUPPRESS_HELP
 import urllib3
 import http.client
+from . import userconfig
 
 # get the default certificates paths for this platform
 _paths = ssl.get_default_verify_paths()
@@ -627,9 +629,8 @@ def ttl2secs(ttl, msg):
     return secs
 
 
-### htgettoken main ####
-def main(args=None):
-    global options
+def makeParser():
+    """Return the command line option parser."""
     usagestr = "usage: %prog [-h] [otheroptions]"
     parser = OptionParser(usage=usagestr, version=version, prog=prog)
 
@@ -696,6 +697,9 @@ def main(args=None):
                       metavar="path",
                       default="~/.config/" + prog,
                       help="path to directory to save configuration info")
+    parser.add_option("--noconfig",
+                      action="store_true", default=False,
+                      help="do not read default options from %configdir/config.yaml")
     parser.add_option("--credkey",
                       metavar="key",
                       help="key to use in secretpath [default read from oidc and stored in %configdir/credkey-%issuer-%role]")
@@ -784,6 +788,25 @@ def main(args=None):
                       metavar="ip1,ip2,...",
                       help=SUPPRESS_HELP)
 
+    return parser
+
+
+def configArgs(parser, givenargs, serverargs=()):
+    """Get the options that apply from the user's configuration file."""
+    if options.noconfig:
+        return []
+    try:
+        config = userconfig.load(options.configdir)
+        return userconfig.configArgs(parser, config, givenargs, serverargs)
+    except userconfig.ConfigError as e:
+        fatal("configuration error: " + str(e))
+
+
+### htgettoken main ####
+def main(args=None):
+    global options
+    parser = makeParser()
+
     # Change the default handler for SIGINT from raising a KeyboardInterrupt
     #  (which is ignored by urllib) to SIG_DFL (which exits)
     signal.signal(signal.SIGINT, signal.SIG_DFL)
@@ -800,7 +823,11 @@ def main(args=None):
     if args is None:
         args = sys.argv[1:]
 
-    parseargs(parser, envargs + list(args))
+    givenargs = envargs + list(args)
+
+    # the first pass finds out where the configuration file is
+    parseargs(parser, givenargs)
+    parseargs(parser, configArgs(parser, givenargs) + givenargs)
 
     if options.optserver is not None:
         # read additional options from optserver
@@ -829,7 +856,8 @@ def main(args=None):
         except Exception as e:
             efatal("parsing options from %s failed" % optserver, e)
 
-        parseargs(parser, serverargs + envargs + sys.argv[1:])
+        parseargs(parser, serverargs +
+                  configArgs(parser, givenargs, serverargs) + givenargs)
 
     checkRequiredOptions(parser)
 

@@ -1,0 +1,173 @@
+.TH htgettoken-doctor 1
+.SH NAME
+htgettoken-doctor \- check the htgettoken setup and set its defaults
+
+.SH SYNOPSIS
+.B htgettoken-doctor
+.RI [ OPTION ]...
+
+.SH DESCRIPTION
+.B htgettoken-doctor
+checks the current
+.BR htgettoken (1)
+setup and then sets its defaults with a full-screen wizard.
+.PP
+It starts by listing the experiments on the Fermi Data Platform: every
+directory directly below /amsc, except public, belongs to an experiment.
+The list is read over WebDAV and needs no token.  After the experiments
+that you are a member of have been selected, it offers their roles at the
+amsc issuer, which are named EXPERIMENTread and EXPERIMENTwrite.  The names
+follow from the directories; whether a role has been granted to you only
+shows when a token is requested.  Experiments and roles that are missing
+from the lists can be added by hand.
+.PP
+The other questions are about issuers outside of the platform, the default
+role, the vault server, the authentication methods, the token files and any
+other
+.B htgettoken
+option.  At the end it creates missing credkey files and, if wanted, gets a
+token for each role as a test.
+.PP
+Nothing is written until the summary has been accepted.  Running it again
+starts from the existing configuration.  An issuer or role that is no longer
+selected is removed from the configuration, but its credkey file is kept.
+.PP
+A credkey is needed to use kerberos, ssh-agent or an existing vault token.
+For each one that is missing there is a choice between an OIDC login, which
+finds it out, entering it, and skipping it.  Entering it only works if the
+role was already logged in to before, on any machine, because that login is
+what stores the refresh token in vault.
+
+.SH KEYS
+.TP
+.B Enter
+Accept the screen.
+.TP
+.B Esc
+Go back to the previous screen.
+.TP
+.B Space
+Select or deselect the current line of a list.
+.TP
+.B *
+Select all lines, or none.
+.TP
+.B +
+Add a line by hand.
+.TP
+.B Up, Down, PgUp, PgDn, Home, End
+Move.  A letter or digit jumps to the next line that starts with it.
+.TP
+.B Ctrl-L
+Redraw the screen.
+.TP
+.B Ctrl-C
+Quit without writing anything.
+
+.SH OPTIONS
+.TP
+.B \-\-check
+Only check the current setup.  Asks and writes nothing, and does not need
+a terminal.
+.TP
+.BR \-l , \ \-\-list
+Only list the experiments on the Fermi Data Platform and their roles, below
+a header line and a separator line.
+.TP
+.BR \-n , \ \-\-dry\-run
+Go through the questions but write nothing and get no tokens.
+.TP
+.B \-\-offline
+Do not contact any server for checks, tests or the list of experiments.
+Logins that are chosen in the wizard still do.
+.TP
+.BR \-\-fdpurl=URL
+WebDAV URL of the directory that has one subdirectory for each experiment.
+The default is $HTGETTOKEN_FDP_URL, else fdpurl in the doctor section of
+config.yaml, else https://amsc.fnal.gov:2880/amsc.
+.TP
+.BR \-\-color=when
+Color the check results: green for ok, yellow for notes and red for
+failures.  One of auto, always or never.  The default, auto, colors them
+only on a terminal, and not if NO_COLOR is set or TERM is dumb.
+.TP
+.BR \-a\ HostOrURL , \ \-\-vaultserver=HostOrURL
+The vault server to suggest, or with
+.I \-\-check
+the one to check instead of those in the configuration.
+.TP
+.BR \-c\ path , \ \-\-configdir=path
+The
+.B htgettoken
+configuration directory.  The default is ~/.config/htgettoken.
+.TP
+.B \-\-version
+Show the version number and exit.
+.TP
+.BR \-h , \ \-\-help
+Show a help message and exit.
+
+.SH ENVIRONMENT
+.TP
+.B HTGETTOKEN_FDP_URL
+See
+.IR \-\-fdpurl .
+.TP
+.B NO_COLOR
+If set and not empty, do not color the output unless
+.I \-\-color=always
+is used.
+
+.SH FILES
+.TP
+.I ~/.config/htgettoken/config.yaml
+The defaults.  The format is described in
+.BR htgettoken (1).
+Comments are not preserved when it is rewritten.
+.TP
+.I ~/.config/htgettoken/config.yaml.bak
+The previous version.
+.TP
+.I ~/.config/htgettoken/credkey-ISSUER-ROLE
+Credkey caches.
+
+.SH EXAMPLES
+.PP
+To set up the defaults:
+.PP
+.RS
+.nf
+htgettoken-doctor
+.fi
+.RE
+.PP
+To list the experiments and their roles:
+.PP
+.RS
+.nf
+htgettoken-doctor \-\-list
+.fi
+.RE
+.PP
+To check the setup from a script:
+.PP
+.RS
+.nf
+htgettoken-doctor \-\-check || echo "htgettoken needs attention"
+.fi
+.RE
+
+.SH "EXIT VALUES"
+.TP
+.B 0
+Success
+.TP
+.B 1
+.I \-\-check
+found problems, a token could not be obtained, or the wizard was stopped
+.TP
+.B 2
+Usage error, or no terminal for the wizard
+
+.SH "SEE ALSO"
+htgettoken(1), htdecodetoken(1), htdestroytoken(1), httokensh(1)
