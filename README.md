@@ -157,6 +157,8 @@ integration.
 In addition to `htgettoken` there are a number other commands that
 ship with the package.  Each has its own documentation and manpages.
 
+- [htgettoken-doctor](https://htmlpreview.github.io/?https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/htgettoken-doctor.html) --
+  checks the setup and sets default issuers, roles and options
 - [htdecodetoken/httokendecode](https://htmlpreview.github.io/?https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/htdecodetoken.html) --
   decodes JSON Web Tokens that it finds either according to a given
   filename or based on the

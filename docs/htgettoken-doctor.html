@@ -1,0 +1,373 @@
+<!-- Creator     : groff version 1.24.1 -->
+<!-- CreationDate: Thu Dec 17 11:09:26 2026 -->
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<meta name="generator" content="groff -Thtml, see www.gnu.org">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="Content-Style" content="text/css">
+<style type="text/css">
+       p       { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       pre     { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       table   { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       h1      { text-align: center }
+</style>
+<title>htgettoken-doctor</title>
+
+</head>
+<body>
+
+<h1 align="center">htgettoken-doctor</h1>
+
+<a href="#NAME">NAME</a><br>
+<a href="#SYNOPSIS">SYNOPSIS</a><br>
+<a href="#DESCRIPTION">DESCRIPTION</a><br>
+<a href="#KEYS">KEYS</a><br>
+<a href="#OPTIONS">OPTIONS</a><br>
+<a href="#ENVIRONMENT">ENVIRONMENT</a><br>
+<a href="#FILES">FILES</a><br>
+<a href="#EXAMPLES">EXAMPLES</a><br>
+<a href="#EXIT VALUES">EXIT VALUES</a><br>
+<a href="#SEE ALSO">SEE ALSO</a><br>
+
+<hr>
+
+
+<h2>NAME
+<a name="NAME"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em">htgettoken-doctor
+- check the htgettoken setup and set its defaults</p>
+
+<h2>SYNOPSIS
+<a name="SYNOPSIS"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>htgettoken-doctor</b>
+[<i>OPTION</i>]...</p>
+
+<h2>DESCRIPTION
+<a name="DESCRIPTION"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>htgettoken-doctor</b>
+checks the current <b>htgettoken</b>(1) setup and then sets
+its defaults with a full-screen wizard.</p>
+
+<p style="margin-left:6%; margin-top: 1em">It starts by
+listing the experiments on the Fermi Data Platform: every
+directory directly below /amsc, except public, belongs to an
+experiment. The list is read over WebDAV and needs no token.
+After the experiments that you are a member of have been
+selected, it offers their roles at the amsc issuer, which
+are named EXPERIMENTread and EXPERIMENTwrite. The names
+follow from the directories; whether a role has been granted
+to you only shows when a token is requested. Experiments and
+roles that are missing from the lists can be added by
+hand.</p>
+
+<p style="margin-left:6%; margin-top: 1em">The other
+questions are about issuers outside of the platform, the
+default role, the vault server, the authentication methods,
+the token files and any other <b>htgettoken</b> option. At
+the end it creates missing credkey files and, if wanted,
+gets a token for each role as a test.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Nothing is
+written until the summary has been accepted. Running it
+again starts from the existing configuration. An issuer or
+role that is no longer selected is removed from the
+configuration, but its credkey file is kept.</p>
+
+<p style="margin-left:6%; margin-top: 1em">A credkey is
+needed to use kerberos, ssh-agent or an existing vault
+token. For each one that is missing there is a choice
+between an OIDC login, which finds it out, entering it, and
+skipping it. Entering it only works if the role was already
+logged in to before, on any machine, because that login is
+what stores the refresh token in vault.</p>
+
+<h2>KEYS
+<a name="KEYS"></a>
+</h2>
+
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="7%">
+
+
+<p style="margin-top: 1em"><b>Enter</b></p></td>
+<td width="2%"></td>
+<td width="58%">
+
+
+<p style="margin-top: 1em">Accept the screen.</p></td>
+<td width="27%">
+</td></tr>
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="7%">
+
+
+<p style="margin-top: 1em"><b>Esc</b></p></td>
+<td width="2%"></td>
+<td width="58%">
+
+
+<p style="margin-top: 1em">Go back to the previous
+screen.</p> </td>
+<td width="27%">
+</td></tr>
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="7%">
+
+
+<p style="margin-top: 1em"><b>Space</b></p></td>
+<td width="2%"></td>
+<td width="58%">
+
+
+<p style="margin-top: 1em">Select or deselect the current
+line of a list.</p></td>
+<td width="27%">
+</td></tr>
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="7%">
+
+
+<p style="margin-top: 1em"><b>*</b></p></td>
+<td width="2%"></td>
+<td width="58%">
+
+
+<p style="margin-top: 1em">Select all lines, or none.</p></td>
+<td width="27%">
+</td></tr>
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="7%">
+
+
+<p style="margin-top: 1em"><b>+</b></p></td>
+<td width="2%"></td>
+<td width="58%">
+
+
+<p style="margin-top: 1em">Add a line by hand.</p></td>
+<td width="27%">
+</td></tr>
+</table>
+
+<p style="margin-left:6%;"><b>Up, Down, PgUp, PgDn, Home,
+End</b></p>
+
+<p style="margin-left:15%;">Move. A letter or digit jumps
+to the next line that starts with it.</p>
+
+<p style="margin-left:6%;"><b>Ctrl-L</b></p>
+
+<p style="margin-left:15%;">Redraw the screen.</p>
+
+<p style="margin-left:6%;"><b>Ctrl-C</b></p>
+
+<p style="margin-left:15%;">Quit without writing
+anything.</p>
+
+<h2>OPTIONS
+<a name="OPTIONS"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>--check</b></p>
+
+<p style="margin-left:15%;">Only check the current setup.
+Asks and writes nothing, and does not need a terminal.</p>
+
+
+<p style="margin-left:6%;"><b>-l</b>,&nbsp;<b>--list</b></p>
+
+<p style="margin-left:15%;">Only list the experiments on
+the Fermi Data Platform and their roles, below a header line
+and a separator line.</p>
+
+
+<p style="margin-left:6%;"><b>-n</b>,&nbsp;<b>--dry-run</b></p>
+
+<p style="margin-left:15%;">Go through the questions but
+write nothing and get no tokens.</p>
+
+<p style="margin-left:6%;"><b>--offline</b></p>
+
+<p style="margin-left:15%;">Do not contact any server for
+checks, tests or the list of experiments. Logins that are
+chosen in the wizard still do.</p>
+
+<p style="margin-left:6%;"><b>--fdpurl=URL</b></p>
+
+<p style="margin-left:15%;">WebDAV URL of the directory
+that has one subdirectory for each experiment. The default
+is $HTGETTOKEN_FDP_URL, else fdpurl in the doctor section of
+config.yaml, else https://amsc.fnal.gov:2880/amsc.</p>
+
+<p style="margin-left:6%;"><b>--color=when</b></p>
+
+<p style="margin-left:15%;">Color the check results: green
+for ok, yellow for notes and red for failures. One of auto,
+always or never. The default, auto, colors them only on a
+terminal, and not if NO_COLOR is set or TERM is dumb.</p>
+
+
+<p style="margin-left:6%;"><b>-a&nbsp;HostOrURL</b>,&nbsp;<b>--vaultserver=HostOrURL</b></p>
+
+<p style="margin-left:15%;">The vault server to suggest, or
+with <i>--check</i> the one to check instead of those in the
+configuration.</p>
+
+
+<p style="margin-left:6%;"><b>-c&nbsp;path</b>,&nbsp;<b>--configdir=path</b></p>
+
+<p style="margin-left:15%;">The <b>htgettoken</b>
+configuration directory. The default is
+˜/.config/htgettoken.</p>
+
+<p style="margin-left:6%;"><b>--version</b></p>
+
+<p style="margin-left:15%;">Show the version number and
+exit.</p>
+
+
+<p style="margin-left:6%;"><b>-h</b>,&nbsp;<b>--help</b></p>
+
+<p style="margin-left:15%;">Show a help message and
+exit.</p>
+
+<h2>ENVIRONMENT
+<a name="ENVIRONMENT"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>HTGETTOKEN_FDP_URL</b></p>
+
+<p style="margin-left:15%;">See <i>--fdpurl</i>.</p>
+
+<p style="margin-left:6%;"><b>NO_COLOR</b></p>
+
+<p style="margin-left:15%;">If set and not empty, do not
+color the output unless <i>--color=always</i> is used.</p>
+
+<h2>FILES
+<a name="FILES"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><i>˜/.config/htgettoken/config.yaml</i></p>
+
+<p style="margin-left:15%;">The defaults. The format is
+described in <b>htgettoken</b>(1). Comments are not
+preserved when it is rewritten.</p>
+
+
+<p style="margin-left:6%;"><i>˜/.config/htgettoken/config.yaml.bak</i></p>
+
+<p style="margin-left:15%;">The previous version.</p>
+
+
+<p style="margin-left:6%;"><i>˜/.config/htgettoken/credkey-ISSUER-ROLE</i></p>
+
+<p style="margin-left:15%;">Credkey caches.</p>
+
+<h2>EXAMPLES
+<a name="EXAMPLES"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">To set up the
+defaults:</p>
+
+
+<p style="margin-left:15%; margin-top: 1em">htgettoken-doctor</p>
+
+<p style="margin-left:6%; margin-top: 1em">To list the
+experiments and their roles:</p>
+
+
+<p style="margin-left:15%; margin-top: 1em">htgettoken-doctor
+--list</p>
+
+<p style="margin-left:6%; margin-top: 1em">To check the
+setup from a script:</p>
+
+
+<p style="margin-left:15%; margin-top: 1em">htgettoken-doctor
+--check || echo &quot;htgettoken needs attention&quot;</p>
+
+<h2>EXIT VALUES
+<a name="EXIT VALUES"></a>
+</h2>
+
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="2%">
+
+
+<p style="margin-top: 1em"><b>0</b></p></td>
+<td width="7%"></td>
+<td width="85%">
+
+
+<p style="margin-top: 1em">Success</p></td></tr>
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="2%">
+
+
+<p style="margin-top: 1em"><b>1</b></p></td>
+<td width="7%"></td>
+<td width="85%">
+
+
+<p style="margin-top: 1em"><i>--check</i> found problems, a
+token could not be obtained, or the wizard was stopped</p></td></tr>
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="2%">
+
+
+<p style="margin-top: 1em"><b>2</b></p></td>
+<td width="7%"></td>
+<td width="85%">
+
+
+<p style="margin-top: 1em">Usage error, or no terminal for
+the wizard</p></td></tr>
+</table>
+
+<h2>SEE ALSO
+<a name="SEE ALSO"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">htgettoken(1),
+htdecodetoken(1), htdestroytoken(1), httokensh(1)</p>
+<hr>
+</body>
+</html>

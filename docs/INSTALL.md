@@ -39,6 +39,7 @@ pip install Fermi-Data-Platform-htgettoken
 | Component | Type | Installed by RPM | Installed by pip / pipx |
 |---|---|---|---|
 | `htgettoken` | Python console script (`htgettoken:main`) | yes | yes |
+| `htgettoken-doctor` | Python console script (`htgettoken.doctor:main`) | yes | yes |
 | `htdecodetoken` | bash script (needs `jq`) | yes | yes (as a wheel data script) |
 | `httokendecode` | symlink to `htdecodetoken` | yes | **no** |
 | `htdestroytoken` | bash script | yes | yes |
@@ -53,6 +54,7 @@ Python dependencies:
 | `urllib3` | HTTPS | always | pure Python |
 | `gssapi` | Kerberos authentication to Vault | always (since 2.7.2) | macOS and Windows only. **On Linux it always builds from source** (needs a C compiler and Kerberos headers). |
 | `qrcode` | QR code on `--headless` | always (since 2.7.2) | pure Python |
+| `PyYAML` | the configuration file | always (after 2.7.2) | all platforms |
 
 On Linux a C compiler and the Kerberos headers must therefore be
 installed first; see [section 3](#3-prerequisites). If they cannot be,
@@ -212,7 +214,7 @@ leave it out, in which case Kerberos authentication is skipped:
 
 ```
 python3 -m venv ~/venvs/htgettoken
-~/venvs/htgettoken/bin/pip install paramiko urllib3 qrcode
+~/venvs/htgettoken/bin/pip install paramiko urllib3 qrcode PyYAML
 ~/venvs/htgettoken/bin/pip install --no-deps Fermi-Data-Platform-htgettoken
 ```
 
@@ -220,7 +222,7 @@ or use conda/mamba, because conda-forge ships prebuilt `krb5` and
 `gssapi`:
 
 ```
-mamba create -n htgettoken -c conda-forge python=3.11 gssapi paramiko urllib3 qrcode jq
+mamba create -n htgettoken -c conda-forge python=3.11 gssapi paramiko urllib3 qrcode pyyaml jq
 mamba activate htgettoken
 pip install --no-deps Fermi-Data-Platform-htgettoken
 ```

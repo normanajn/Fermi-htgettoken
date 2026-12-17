@@ -10,7 +10,7 @@ usage()
     echo "  -q do removals silently"
     echo "  -f first force removal of refresh token from vault, if vault token is valid."
     echo "     Runs htgettoken to find the vault path so requires sufficient htgettoken"
-    echo "     options on command line or in \$HTGETTOKENOPTS."
+    echo "     options on command line or in \$HTGETTOKENOPTS or the htgettoken configuration file."
     echo "The location of the bearer token can be set by \$BEARER_TOKEN_FILE"
     echo "  and the location of the vault token can be set by \$VAULT_TOKEN_FILE."
     exit 2
@@ -53,7 +53,8 @@ if [ -n "$VAULT_TOKEN_FILE" ]; then
 fi
 if $RMREFRESH && [ -f "$VTFILE" ]; then
     if ( [ -z "$HTGETOPTS" ] || [ "$HTGETOPTS" = "-q" ] ) \
-                && [ -z "$HTGETTOKENOPTS" ]; then
+                && [ -z "$HTGETTOKENOPTS" ] \
+                && [ ! -f ~/.config/htgettoken/config.yaml ]; then
         echo "$ME: no htgettoken options were given" >&2
         usage
     fi
