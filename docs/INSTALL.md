@@ -54,7 +54,7 @@ Python dependencies:
 | `urllib3` | HTTPS | always | pure Python |
 | `gssapi` | Kerberos authentication to Vault | always (since 2.7.2) | macOS and Windows only. **On Linux it always builds from source** (needs a C compiler and Kerberos headers). |
 | `qrcode` | QR code on `--headless` | always (since 2.7.2) | pure Python |
-| `PyYAML` | the configuration file | always (after 2.7.2) | all platforms |
+| `PyYAML` | the configuration file | always (since 2.8.0) | all platforms |
 
 On Linux a C compiler and the Kerberos headers must therefore be
 installed first; see [section 3](#3-prerequisites). If they cannot be,
@@ -112,7 +112,7 @@ from this fork. To install this fork's version as an RPM, build it
 yourself (BUILD.md section 6) and install the result:
 
 ```
-dnf install ~/rpmbuild/RPMS/noarch/htgettoken-2.7.2-1.el9.noarch.rpm
+dnf install ~/rpmbuild/RPMS/noarch/htgettoken-2.8.0-1.el9.noarch.rpm
 ```
 
 The RPM is still named `htgettoken`, and it always requires
@@ -145,7 +145,7 @@ python3.9 -m venv ~/venvs/htgettoken
 ~/venvs/htgettoken/bin/pip install Fermi-Data-Platform-htgettoken
 ```
 
-Then put the venv's `bin` on `PATH` (or symlink the four commands into
+Then put the venv's `bin` on `PATH` (or symlink the commands into
 `~/bin`):
 
 ```
@@ -350,7 +350,7 @@ HTML renderings are in `docs/*.html`.
 ## 9. Verifying an install
 
 ```
-htgettoken --version                         # prints 2.7.2 for this fork
+htgettoken --version                         # prints 2.8.0 for this fork
 htgettoken --help | head -3
 python -c "import paramiko, urllib3; print('deps ok')"
 python -c "import gssapi; print('kerberos ok')"

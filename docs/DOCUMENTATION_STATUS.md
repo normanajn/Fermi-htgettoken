@@ -1,7 +1,7 @@
 # Documentation status
 
 Tracks documentation coverage for the htgettoken package. Updated
-2026-12-17 (2.7.2 plus the unreleased `feature/doctor` branch).
+2026-12-17 (2.8.0).
 
 ## Coverage matrix
 
@@ -26,7 +26,7 @@ tests/unit/                  pytest unit suite; tests/ also holds shell regressi
 
 ## Features
 
-- **Configuration file and `htgettoken-doctor`** (unreleased): per-issuer
+- **Configuration file and `htgettoken-doctor`** (2.8.0): per-issuer
   and per-role defaults in `~/.config/htgettoken/config.yaml`, and a
   full-screen wizard that writes them and the credkey files. It lists the
   experiments from the Fermi Data Platform's `/amsc` directory.

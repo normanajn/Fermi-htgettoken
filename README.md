@@ -51,7 +51,7 @@ from scratch build (instead of a package install from PyPi or other sources)
 you will want to run
 
 ```
-boostrap.sh
+./bootstrap.sh
 ```
 
 After that you can run the configuration doctor to setup your config file
@@ -67,8 +67,7 @@ If you find yourself having problems either configuring or running the
 tools, take a look there, or at the Quick reference sheet.
 
 In addition there are standard manpages that cover the tools.  The sources
-are in the `man/ht*.1` files, so troff away!  Or just look at their
-their HTML renderings in th docs area (`docs/ht*.html`).  These 
+are in the `man/ht*.1` files, so troff away!  Or just look at their HTML renderings in the docs area (`docs/ht*.html`).  These 
 are checked in and regenerated with `make man`. 
 
 A task-oriented guide lives in [docs/USAGE.md](https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/USAGE.md). To read the
