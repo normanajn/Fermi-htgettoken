@@ -39,7 +39,8 @@ tests/unit/                  pytest unit suite; tests/ also holds shell regressi
   | Live `/amsc` listing and vault health check | macOS, by hand | pass |
   | Role names derived from all directories exist in vault | | not verified |
   | Login and token test started from the wizard | live vault | not yet run |
-  | Linux, RPM build | | not yet run |
+  | Linux | by hand, by the maintainer, 2026-12-17 | pass |
+  | RPM build | | not yet run |
 
 
 - **Headless OIDC** (`--headless`): runs OIDC with no local browser —
