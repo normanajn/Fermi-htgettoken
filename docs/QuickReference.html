@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>htgettoken quick reference</title>
+<!-- One US Letter page.  "make quickref" turns this into QuickReference.pdf. -->
+<style>
+@page { size: 8.5in 11in; margin: 0; }
+:root { --navy: #0b2e5c; --blue: #1f5fae; --line: #b9cfe8; --pale: #eef5fc; --ink: #16273b; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0 auto; max-width: 8.5in; background: #fff; color: var(--ink);
+       font: 9.5pt/1.38 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+header { background: var(--navy); color: #fff; padding: .26in .45in .2in;
+         display: flex; justify-content: space-between; align-items: flex-end; gap: .3in; }
+h1 { margin: 0; font-size: 21pt; line-height: 1.1; }
+header p { margin: .04in 0 0; color: #d5e5f7; font-size: 9.5pt; }
+header .ver { white-space: nowrap; text-align: right; font-size: 8.5pt; }
+main { padding: .17in .45in 0; display: grid; grid-template-columns: 1fr 1fr; gap: .15in .26in; align-items: start; }
+.col { display: grid; gap: .17in; min-width: 0; }
+h2 { margin: 0 0 .05in; padding: .035in .09in; background: var(--blue); color: #fff; font-size: 11.5pt; }
+h3 { margin: .07in 0 .02in; color: var(--blue); font-size: 9.6pt; }
+p { margin: .03in 0; }
+code, pre, kbd { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 8pt; }
+pre { margin: .03in 0; padding: .05in .08in; background: var(--pale); border: 1px solid var(--line);
+      overflow-x: auto; line-height: 1.46; }
+pre i { color: #4a6a8f; font-style: normal; }
+code { color: var(--navy); white-space: nowrap; }
+kbd { padding: 0 .04in; border: 1px solid var(--blue); border-radius: 2px; color: var(--navy); background: #fff; }
+table { width: 100%; border-collapse: collapse; }
+td { padding: .022in .04in; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:first-child { white-space: nowrap; padding-left: 0; }
+ol { margin: .03in 0; padding-left: .19in; }
+footer { margin: .14in .45in .2in; padding-top: .06in; border-top: 2px solid var(--blue); font-size: 7.6pt; color: var(--navy); }
+a { color: inherit; }
+@media screen and (max-width: 7in) {
+  main { grid-template-columns: minmax(0, 1fr); padding: .15in .2in 0; }
+  header { display: block; padding: .2in; } header .ver { text-align: left; }
+  td:first-child { white-space: normal; } footer { margin: .15in .2in; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>htgettoken quick reference</h1>
+  <p>Set up and get tokens for the Fermi Data Platform</p></div>
+  <div class="ver">Version 2.8<br>Linux, macOS, Windows (WSL2)</div>
+</header>
+<main>
+<div class="col">
+<section>
+<h2>1. Install</h2>
+<h3>macOS</h3>
+<pre>brew install jq pipx</pre>
+<h3>Debian, Ubuntu, Raspberry Pi OS, WSL2</h3>
+<pre>sudo apt install jq pipx gcc libkrb5-dev \
+     python3-dev krb5-user</pre>
+<h3>AlmaLinux, Rocky, RHEL 9</h3>
+<pre>sudo dnf install jq gcc krb5-devel \
+     python3-devel krb5-workstation
+python3 -m pip install --user pipx</pre>
+<h3>Then, on all of them</h3>
+<pre>pipx ensurepath        <i># then start a new shell</i>
+pipx install Fermi-Data-Platform-htgettoken</pre>
+</section>
+<section>
+<h2>2. Set up with the doctor</h2>
+<pre>kinit username@FNAL.GOV       <i># optional</i>
+htgettoken-doctor             <i># guided setup</i>
+htgettoken-doctor --dry-run   <i># write nothing</i>
+htgettoken-doctor --check     <i># find problems</i>
+htgettoken-doctor --list      <i># experiments, roles</i></pre>
+<ol>
+<li>Select your <b>experiments</b>.</li>
+<li>Select <b>roles</b>: <code>&lt;experiment&gt;read</code>, and <code>&lt;experiment&gt;write</code> if you were granted it.</li>
+<li>Choose the <b>default role</b>. Keep the other suggestions if unsure.</li>
+<li><b>Credkeys</b>: log in if a role is new to you; otherwise enter the key, normally your username.</li>
+<li>Accept the <b>summary</b> to write the settings.</li>
+</ol>
+<table>
+<tr><td><kbd>Space</kbd> <kbd>*</kbd></td><td>select one; select all or none</td></tr>
+<tr><td><kbd>Enter</kbd> <kbd>Esc</kbd></td><td>accept the screen; go back</td></tr>
+<tr><td><kbd>+</kbd> <kbd>a</kbd>-<kbd>z</kbd></td><td>add a name; jump to a name</td></tr>
+<tr><td><kbd>Ctrl-C</kbd></td><td>quit without writing</td></tr>
+</table>
+</section>
+</div>
+<div class="col">
+<section>
+<h2>3. Get a token</h2>
+<pre>htgettoken                         <i># default role</i>
+htgettoken -i amsc -r novaendread  <i># another role</i>
+htgettoken --headless              <i># no browser here</i>
+htgettoken -v                      <i># show each step</i></pre>
+<p>Without any setup, name the server too:</p>
+<pre>htgettoken -a htvaultprod.fnal.gov \
+     -i amsc -r novaendread</pre>
+<p>It tries these in order and stops at the first that works:
+<b>cached vault token</b>, <b>Kerberos</b>, <b>ssh-agent</b>, <b>web login</b>.</p>
+</section>
+<section>
+<h2>4. Use a token</h2>
+<table>
+<tr><td><code>htdecodetoken -H</code></td><td>show its scopes and expiry</td></tr>
+<tr><td><code>httokensh -r ROLE -- CMD</code></td><td>renew it while CMD runs</td></tr>
+<tr><td><code>htdestroytoken</code></td><td>remove the local tokens</td></tr>
+</table>
+<p>With separate token files, name the one to use:</p>
+<pre>export BEARER_TOKEN_FILE=\
+/tmp/bt_u$(id -u)-amsc-novaendread</pre>
+</section>
+<section>
+<h2>Settings</h2>
+<p><code>~/.config/htgettoken/config.yaml</code></p>
+<pre>defaults:
+  vaultserver: htvaultprod.fnal.gov
+  issuer: amsc             <i># when there is no -i</i>
+issuers:
+  amsc:
+    role: novaendread      <i># when there is no -r</i>
+    roles:
+      novaendread: {}
+      novaendwrite: {}</pre>
+<p><b>Priority:</b> command line, then <code>$HTGETTOKENOPTS</code>, then this file.
+<code>--noconfig</code> ignores the file.</p>
+</section>
+<section>
+<h2>If it does not work</h2>
+<table>
+<tr><td>credkey is not known</td><td>run <code>htgettoken-doctor</code></td></tr>
+<tr><td>role could not be found</td><td>check the role name</td></tr>
+<tr><td>login works, no token</td><td>ask your experiment for the role</td></tr>
+<tr><td>Kerberos is not used</td><td><code>klist</code> must show a valid FNAL.GOV ticket</td></tr>
+<tr><td>settings are ignored</td><td>unset <code>HTGETTOKENOPTS</code></td></tr>
+</table>
+</section>
+</div>
+</main>
+<footer>Getting started guide, usage guide and manual pages:
+<a href="https://github.com/normanajn/Fermi-htgettoken/tree/master/docs">github.com/normanajn/Fermi-htgettoken/tree/master/docs</a></footer>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # Documentation status
 
 Tracks documentation coverage for the htgettoken package. Updated
-2026-12-17 (2.7.2 plus the unreleased `feature/doctor` branch).
+2026-12-17 (2.8.0).
 
 ## Coverage matrix
 
@@ -13,6 +13,10 @@ Tracks documentation coverage for the htgettoken package. Updated
 | `httokendecode` (alias) | via alias | — | via alias | yes | yes (`make man1`) |
 | `htdestroytoken` | yes | yes | yes (Fermilab) | yes | yes |
 | `httokensh` | yes | yes | yes (Fermilab) | yes | yes |
+
+Guides: `GettingStarted.md`, `QuickReference.pdf` (source
+`QuickReference.html`, built with `make quickref`), `USAGE.md`,
+`INSTALL.md`, `BUILD.md`.
 
 ## Repository layout (src/ layout)
 
@@ -26,7 +30,7 @@ tests/unit/                  pytest unit suite; tests/ also holds shell regressi
 
 ## Features
 
-- **Configuration file and `htgettoken-doctor`** (unreleased): per-issuer
+- **Configuration file and `htgettoken-doctor`** (2.8.0): per-issuer
   and per-role defaults in `~/.config/htgettoken/config.yaml`, and a
   full-screen wizard that writes them and the credkey files. It lists the
   experiments from the Fermi Data Platform's `/amsc` directory.
@@ -38,7 +42,7 @@ tests/unit/                  pytest unit suite; tests/ also holds shell regressi
   | Real curses screens and keys in a pseudo-terminal | unit tests (Python 3.9, 3.12) | pass |
   | Live `/amsc` listing and vault health check | macOS, by hand | pass |
   | Role names derived from all directories exist in vault | | not verified |
-  | Login and token test started from the wizard | live vault | not yet run |
+  | Login through the wizard | live vault, by hand, by the maintainer, 2026-12-17 | pass |
   | Linux | by hand, by the maintainer, 2026-12-17 | pass |
   | RPM build, EL 8, 9 and 10 | CI | pass |
 

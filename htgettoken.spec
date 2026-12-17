@@ -1,6 +1,6 @@
 Summary: Get OIDC bearer tokens by interacting with Hashicorp vault
 Name: htgettoken
-Version: 2.7.2
+Version: 2.8.0
 Release: 1%{?dist}
 
 License: BSD-3-Clause
@@ -41,7 +41,7 @@ htgettoken gets OIDC bearer tokens by interacting with Hashicorp vault
 
 %files
 %license COPYING
-%doc README.md docs/USAGE.md docs/GettingStarted.md
+%doc README.md docs/USAGE.md docs/GettingStarted.md docs/QuickReference.pdf
 %{_bindir}/*
 %{_datadir}/man/man1/*
 %{python3_sitelib}/*
@@ -106,6 +106,17 @@ rm -rf $RPM_BUILD_ROOT
 
 
 %changelog
+* Thu Dec 17 2026 Andrew Norman <anorman@fnal.gov> 2.8.0-1
+- Read default options from ~/.config/htgettoken/config.yaml, for every run,
+  per issuer and per role.  Add --noconfig to ignore it.
+- Add htgettoken-doctor, a full-screen wizard that checks the setup and
+  creates the configuration and credkey files.  It lists the experiments on
+  the Fermi Data Platform and their roles.
+- Let httokensh and htdestroytoken -f take their htgettoken options from the
+  configuration file, and httokensh from only $HTGETTOKENOPTS.
+- Require the PyYAML python module.
+- Add a getting started guide and a quick reference sheet.
+
 * Tue Dec 15 2026 Andrew Norman <anorman@fnal.gov> 2.7.2-1
 - Require the qrcode python module, so --headless always shows a QR code.
 - Make gssapi a regular python dependency again instead of an extra.

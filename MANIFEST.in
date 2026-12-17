@@ -4,5 +4,6 @@ include man/ht*.1
 include *.spec
 include docs/*.md
 include docs/*.html
+include docs/*.pdf
 global-exclude *.pyc
 prune src/*/__pycache__

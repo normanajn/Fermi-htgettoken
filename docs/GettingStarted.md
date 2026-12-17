@@ -13,25 +13,24 @@ get a token. It works on Linux, macOS, and Windows 11 inside WSL2.
 
 ## 1. Install
 
-`htgettoken-doctor` is newer than release 2.7.2, the latest on PyPI, so for
-now install from the repository.
+`htgettoken-doctor` needs version 2.8.0 or later.
 
 **macOS**
 
 ```
-brew install git jq pipx
+brew install jq pipx
 ```
 
 **Debian, Ubuntu, Raspberry Pi OS, WSL2**
 
 ```
-sudo apt install git jq pipx gcc libkrb5-dev python3-dev krb5-user
+sudo apt install jq pipx gcc libkrb5-dev python3-dev krb5-user
 ```
 
 **AlmaLinux, Rocky, RHEL 9**
 
 ```
-sudo dnf install git jq gcc krb5-devel python3-devel krb5-workstation
+sudo dnf install jq gcc krb5-devel python3-devel krb5-workstation
 python3 -m pip install --user pipx
 ```
 
@@ -44,7 +43,7 @@ python3 -m pipx ensurepath || pipx ensurepath
 Start a new shell, and install:
 
 ```
-pipx install "git+https://github.com/normanajn/Fermi-htgettoken.git@master"
+pipx install Fermi-Data-Platform-htgettoken
 ```
 
 Check that it worked:
@@ -144,7 +143,7 @@ httokensh -i amsc -r novaendread -- my_command
 | Check for problems | `htgettoken-doctor --check` |
 | List all experiments and their roles | `htgettoken-doctor --list` |
 | Ignore the settings once | `htgettoken --noconfig ...` |
-| Upgrade | `pipx reinstall Fermi-Data-Platform-htgettoken` |
+| Upgrade | `pipx upgrade Fermi-Data-Platform-htgettoken` |
 
 The settings are in `~/.config/htgettoken/config.yaml`, and the previous
 version is kept as `config.yaml.bak`. Set up each computer separately unless
@@ -161,6 +160,8 @@ they share a home directory.
 | Your settings seem to be ignored | `HTGETTOKENOPTS` overrides them; `htgettoken-doctor --check` tells you if it is set |
 | The list of experiments is missing | `amsc.fnal.gov` port 2880 was not reachable; add experiments with `+` |
 | Anything else | `htgettoken -v` shows every step |
+
+On one printable page: [QuickReference.pdf](QuickReference.pdf).
 
 More detail: [USAGE.md](USAGE.md), [INSTALL.md](INSTALL.md), and the manual
 pages of [htgettoken-doctor](../man/htgettoken-doctor.1) and
