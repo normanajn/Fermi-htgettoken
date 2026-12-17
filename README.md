@@ -46,6 +46,9 @@ production vault server `htvaultprod.fnal.gov`.
 
 ## Getting Started
 
+For step by step instructions see
+[docs/GettingStarted.md](https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/GettingStarted.md).
+
 For the most part, install from your favorite source.  If you are doing a 
 from scratch build (instead of a package install from PyPi or other sources)
 you will want to run
