@@ -159,6 +159,11 @@ Currently this is equivalent to
 The path to a directory to save
 .B htgettoken
 configuration information.
+Default options are read from config.yaml in this directory; see
+CONFIGURATION FILE below.
+.TP
+.BR \-\-noconfig
+Do not read the configuration file.
 .TP
 .BR \-\-credkey=key
 The key to use in the vault secretpath (see next option) when accessing
@@ -412,8 +417,8 @@ those that are command-line only.
 .TP
 .B "HTGETTOKENOPTS"
 Default options.  These options override any conflicting options from
-the optserver, but are overridden by any conflicting options from the
-command line.
+the configuration file and the optserver, but are overridden by any
+conflicting options from the command line.
 .TP
 .B "KRB5CCNAME"
 Location of a kerberos 5 credentials (ticket) cache.
@@ -446,6 +451,39 @@ Default directory for CA certificates.  See also the
 .I \-\-capath
 option.
 
+.SH "CONFIGURATION FILE"
+Default options can be set in %configdir/config.yaml, by default
+~/.config/htgettoken/config.yaml.
+.BR htgettoken-doctor (1)
+creates it interactively.  For example:
+.PP
+.RS
+.nf
+defaults:                     # for every run
+  vaultserver: htvaultprod.fnal.gov
+  issuer: amsc                # when there is no \-i
+issuers:
+  amsc:                       # when the issuer is amsc
+    role: novaendread         # when there is no \-r
+    roles:
+      novaendread: {}
+      novaendwrite:           # when the role is novaendwrite
+        outfile: /tmp/bt_u%uid-amsc-novaendwrite
+.fi
+.RE
+.PP
+Each section can contain any long option of this page without the leading
+dashes, except configdir and noconfig.  Options that take no value are
+true or false.  More specific sections override less specific ones.
+Unknown options are errors.
+.PP
+The order of priority is the command line, then HTGETTOKENOPTS, then this
+file, then the optserver.  The environment variables BEARER_TOKEN_FILE and
+X509_CERT_DIR also override
+.I outfile
+and
+.I capath
+in this file.
 
 .SH EXAMPLES
 .PP
@@ -583,4 +621,4 @@ Dave Dykstra
 Copyright \(co 2020 Fermi National Accelerator Laboratory
 
 .SH "SEE ALSO"
-htdecodetoken(1), htdestroytoken(1), httokensh(1)
+htgettoken-doctor(1), htdecodetoken(1), htdestroytoken(1), httokensh(1)

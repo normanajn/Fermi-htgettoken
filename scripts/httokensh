@@ -83,7 +83,8 @@ if ! $GOTSEP; then
     usage
 fi
 
-if [ ${#HTGETTOKENARGS[@]} = 0 ]; then
+if [ ${#HTGETTOKENARGS[@]} = 0 ] && [ -z "$HTGETTOKENOPTS" ] && \
+            [ ! -f ~/.config/htgettoken/config.yaml ]; then
     echo "No htgettoken options given" >&2
     usage
 fi
