@@ -41,7 +41,7 @@ htgettoken gets OIDC bearer tokens by interacting with Hashicorp vault
 
 %files
 %license COPYING
-%doc README.md docs/USAGE.md docs/GettingStarted.md
+%doc README.md docs/USAGE.md docs/GettingStarted.md docs/QuickReference.pdf
 %{_bindir}/*
 %{_datadir}/man/man1/*
 %{python3_sitelib}/*
@@ -115,7 +115,7 @@ rm -rf $RPM_BUILD_ROOT
 - Let httokensh and htdestroytoken -f take their htgettoken options from the
   configuration file, and httokensh from only $HTGETTOKENOPTS.
 - Require the PyYAML python module.
-- Add a getting started guide.
+- Add a getting started guide and a quick reference sheet.
 
 * Tue Dec 15 2026 Andrew Norman <anorman@fnal.gov> 2.7.2-1
 - Require the qrcode python module, so --headless always shows a QR code.

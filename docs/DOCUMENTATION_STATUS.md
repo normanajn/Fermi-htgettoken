@@ -14,6 +14,10 @@ Tracks documentation coverage for the htgettoken package. Updated
 | `htdestroytoken` | yes | yes | yes (Fermilab) | yes | yes |
 | `httokensh` | yes | yes | yes (Fermilab) | yes | yes |
 
+Guides: `GettingStarted.md`, `QuickReference.pdf` (source
+`QuickReference.html`, built with `make quickref`), `USAGE.md`,
+`INSTALL.md`, `BUILD.md`.
+
 ## Repository layout (src/ layout)
 
 ```

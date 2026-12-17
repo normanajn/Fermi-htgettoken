@@ -10,6 +10,19 @@ man: $(HTMLPAGES)
 docs/%.html : man/%.1
 	groff -mandoc -Thtml $< >$@
 
+# Printable quick reference sheet.  Needs Chrome or Chromium, e.g.
+#   make quickref CHROME=chromium
+ifeq ($(shell uname -s),Darwin)
+CHROME ?= /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+else
+CHROME ?= google-chrome
+endif
+quickref: docs/QuickReference.pdf
+
+docs/QuickReference.pdf: docs/QuickReference.html
+	"$(CHROME)" --headless --disable-gpu --no-pdf-header-footer \
+		--print-to-pdf="$@" "file://$(CURDIR)/$<"
+
 # Populate man/man1/ so the pages can be read in place with
 #   MANPATH="$(PWD)/man:$$MANPATH" man htgettoken
 # (man looks for man1/ under each MANPATH entry, so point it at man/).
@@ -36,4 +49,4 @@ dist:
 clean: cleanman
 	rm -rf dist build src/*.egg-info htgettoken-*.tar.gz
 
-.PHONY: man man1 cleanman sources dist clean
+.PHONY: man quickref man1 cleanman sources dist clean

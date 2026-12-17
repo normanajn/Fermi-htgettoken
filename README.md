@@ -64,7 +64,8 @@ htgettoken-doctor               # Write actual config files
 
 This release has complete documentation in the doc area of the repository.
 If you find yourself having problems either configuring or running the
-tools, take a look there, or at the Quick reference sheet.
+tools, take a look there, or at the
+[Quick reference sheet](https://github.com/normanajn/Fermi-htgettoken/blob/master/docs/QuickReference.pdf).
 
 In addition there are standard manpages that cover the tools.  The sources
 are in the `man/ht*.1` files, so troff away!  Or just look at their HTML renderings in the docs area (`docs/ht*.html`).  These 

@@ -161,6 +161,8 @@ they share a home directory.
 | The list of experiments is missing | `amsc.fnal.gov` port 2880 was not reachable; add experiments with `+` |
 | Anything else | `htgettoken -v` shows every step |
 
+On one printable page: [QuickReference.pdf](QuickReference.pdf).
+
 More detail: [USAGE.md](USAGE.md), [INSTALL.md](INSTALL.md), and the manual
 pages of [htgettoken-doctor](../man/htgettoken-doctor.1) and
 [htgettoken](../man/htgettoken.1).
